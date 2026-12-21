@@ -127,7 +127,11 @@
 
     </div>
   </header>
-
+<!-- ==================================================================
+       MOBİL MENÜ — 768px altında açılan tam ekran çekmece navigasyon
+       Açma/kapama ve alt menü davranışı js/main.js tarafından yönetilir.
+       aria-hidden durumu menü açılıp kapandıkça dinamik güncellenir.
+       ================================================================== -->
   <div class="mobile-menu" id="mobile-menu" aria-label="Mobil menü" aria-hidden="true">
     <ul class="mobile-menu__list">
       <li class="mobile-menu__item"><a class="mobile-menu__link" href="#hero">Anasayfa</a></li>
@@ -187,7 +191,11 @@
         aria-labelledby="destination-panel-title"></ul>
   </div>
 
-  <!-- İki aylık aralık takvimi (JS doldurur) -->
+ <!-- ==================================================================
+       TAKViM PANELİ — İki aylık (dar ekranda tek ay) aralık seçici
+       Gün hücreleri, ay başlıkları ve gece sayısı özeti JS tarafından
+       dinamik olarak oluşturulur (js/main.js · initBookingBar).
+       ================================================================== -->
   <div class="bb-panel datepicker" id="date-panel" role="dialog"
        aria-label="Konaklama tarihlerini seçin" hidden>
   
@@ -219,7 +227,8 @@
       </div>
     </div>
   </div>
-
+<!-- Misafir paneli: yetişkin (1–8) ve çocuk (0–6) sayaçları ile
+       çocuk seçildiğinde açılan dinamik yaş seçim alanı. -->
   <div class="bb-panel bb-panel--guests" id="guests-panel" role="dialog"
        aria-label="Misafir sayısı" hidden>
   
@@ -316,7 +325,7 @@
                     <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/>
                     <circle cx="12" cy="10" r="3"/>
                   </svg>
-                  <span class="bb-value is-empty" id="destination-display">Nerde Kalmak İstiyorsunuz?</span>
+                  <span class="bb-value is-empty" id="destination-display">Nerede Kalmak İstiyorsunuz?</span>
                   <svg class="bb-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                        stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="m6 9 6 6 6-6"/>
@@ -998,7 +1007,7 @@
               <p class="footer__pitch">
                 Özel teklifler ve gizli indirimler için bültenimize katılın.
               </p>
-
+              <!-- Bülten kayıt formu: gönderim /api/bulten uç noktasına yapılır -->
               <form class="newsletter" id="newsletter-form" novalidate>
                 <label class="sr-only" for="newsletter-email">E-posta adresiniz</label>
                 <input class="newsletter__input" type="email" id="newsletter-email"
@@ -1037,9 +1046,11 @@
           <div class="footer__bottom" data-reveal-group>
             <p data-reveal="fade">&copy; 2026 AURUM Hotel. Tüm hakları saklıdır.</p>
             <div class="footer__socials" data-reveal="fade">
-              <a class="footer__link" href="#footer">Instagram</a>
-              <a class="footer__link" href="#footer">LinkedIn</a>
-              <a class="footer__link" href="#footer">Pinterest</a>
+             <div class="footer__socials" data-reveal="fade">
+            <a class="footer__link" href="#footer" aria-label="AURUM Instagram sayfası (yakında)">Instagram</a>
+            <a class="footer__link" href="#footer" aria-label="AURUM LinkedIn sayfası (yakında)">LinkedIn</a>
+            <a class="footer__link" href="#footer" aria-label="AURUM Pinterest sayfası (yakında)">Pinterest</a>
+          </div>
             </div>
           </div>
 
