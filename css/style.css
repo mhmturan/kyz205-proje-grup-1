@@ -251,7 +251,7 @@ body.is-locked {
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--gold-700); }
 
-/* Erişilebilirlik — yalnızca klavye odağında altın halka */
+/* Erişilebilirlik — klavye odağında yüksek kontrastlı altın halka (WCAG uyumu) */
 :focus-visible {
   outline: 1px solid var(--gold-500);
   outline-offset: 3px;
@@ -606,6 +606,7 @@ em     { font-style: italic; }
 }
 .field::placeholder { color: var(--text-muted); }
 .field:hover { border-color: rgba(255, 255, 255, 0.18); }
+/* Klavye veya tıklamayla seçilen input alanını koyu zeminde belirginleştir */
 .field:focus {
   outline: none;
   border-color: var(--gold-500);
