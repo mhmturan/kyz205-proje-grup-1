@@ -301,7 +301,18 @@
     /* ---- 2.7 Başlat ----
        Hareket azaltma tercihi varsa ya da sayfa ortasından yenilendiyse
        kilit hiç kurulmaz: video son karesinde durur, sayfa serbesttir. */
-    if (reduced || window.scrollY > 10) {
+    /* Başka sayfadan bir bölüme gelindiyse (index.html#gallery) giriş atlanır;
+       yoksa kilit sayfayı en üstte tutar ve bölüme hiç inilmez. */
+    var bolum = document.getElementById(window.location.hash.slice(1));
+    if (bolum && hero.contains(bolum)) bolum = null;
+
+    if (reduced || window.scrollY > 10 || bolum) {
+      if (bolum) {
+        window.addEventListener('load', function () {
+          /* Ölçüler yenilendikten sonra, animasyonsuz doğrudan bölüme */
+          requestAnimationFrame(function () { bolum.scrollIntoView({ behavior: 'instant' }); });
+        });
+      }
       heroVideo.classList.add('is-ready');
       heroVideo.addEventListener('loadeddata', function () {
         heroVideo.currentTime = (heroVideo.duration || 0) * 0.92;
@@ -1499,6 +1510,7 @@
 
     /* ---- Masaüstü açılır menü ---- */
     var dropdowns = document.querySelectorAll('.nav__item[data-dropdown]');
+    var canHover = window.matchMedia('(hover: hover)').matches;
     function closeDropdowns(hariç) {
       Array.prototype.forEach.call(dropdowns, function (item) {
         if (item === hariç) return;
@@ -1512,13 +1524,16 @@
       if (!btn) return;
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
-        var willOpen = !item.classList.contains('is-open');
+        /* Fareyle gelince menü zaten açılmıştır; tıklama onu geri kapatmasın.
+           Klavyede (detail = 0) ve dokunmatikte tıklama aç/kapa çalışır. */
+        var fareyle = canHover && e.detail > 0;
+        var willOpen = fareyle || !item.classList.contains('is-open');
         closeDropdowns(item);
         item.classList.toggle('is-open', willOpen);
         btn.setAttribute('aria-expanded', String(willOpen));
       });
       /* İşaretçisi olan cihazlarda üzerine gelince de açılsın */
-      if (window.matchMedia('(hover: hover)').matches) {
+      if (canHover) {
         item.addEventListener('mouseenter', function () {
           closeDropdowns(item);
           item.classList.add('is-open');

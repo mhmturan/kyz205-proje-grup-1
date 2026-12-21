@@ -150,6 +150,13 @@
     opacity var(--dur-fast) var(--ease-soft),
     transform var(--dur-fast) var(--ease-soft);
 }
+/* Yazı ile menü arasındaki boşluğu görünmez köprüyle kapatır:
+   fare aradan geçerken menü kapanmasın */
+.nav__submenu::before {
+  content: '';
+  position: absolute;
+  inset: -0.75rem 0 100%;
+}
 .nav__item.is-open .nav__submenu {
   opacity: 1;
   transform: translateY(0);
