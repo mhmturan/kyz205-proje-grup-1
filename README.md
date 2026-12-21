@@ -373,6 +373,11 @@ npm test
 - Bülten adresleri kaydedilir, ancak bülten gönderimi yoktur.
 - Testler rezervasyon sınıflarını ve API'yi kapsar; arayüz için otomatik test yoktur.
 
+## Notlar ve Bakım
+
+- Yerel geliştirmede `.pglite/` klasörü varsayılan olarak geçici veri tutar; test sonrası temiz başlangıç için silinebilir.
+- Yeni bir özellik veya stil düzenlemesi yapılmadan önce `suitler.html` ve `rezervasyon.html` akışlarının manuel kontrol edilmesi önerilir.
+- Son dokümantasyon gözden geçirmesi: arama parametreleri ve iptal kuralı doğrulandı.
 ## Lisans
 
 [Apache License 2.0](LICENSE)
