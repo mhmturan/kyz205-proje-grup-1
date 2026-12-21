@@ -3,7 +3,8 @@
 Başkent Üniversitesi KYZ205 dersi grup projesi (Grup 1).
 Kullanıcının tarih ve misafir sayısına göre süit aradığı, sonuçları filtreleyip
 sıraladığı ve seçtiği süitin toplam fiyatını gördüğü, HTML, CSS ve JavaScript ile
-yazılmış bir otel rezervasyon arayüzü.
+yazılmış bir otel rezervasyon sitesi. Rezervasyon mantığı sınıflarla kurulmuştur;
+kayıtlar PostgreSQL veritabanında saklanır. Site Vercel üzerinde çalışacak şekilde hazırlanmıştır.
 
 ## Ekip
 
@@ -22,19 +23,144 @@ yazılmış bir otel rezervasyon arayüzü.
 - Kategori, gecelik fiyat, kapasite, manzara ve oda özelliğine göre filtreleme
 - Önerilen, fiyat, misafir puanı ve indirim oranına göre sıralama
 - Erken rezervasyon indirimi, gece sayısına göre toplam tutar ve kazanç hesaplama
+- Misafir bilgileriyle rezervasyon oluşturma ve rezervasyon kodu
+- Müsaitlik kontrolü: aynı süit çakışan tarihlerde ikinci kez rezerve edilemez
+- Kapasite, geçmiş tarih ve iletişim bilgisi doğrulaması
+- Rezervasyonlarım sayfası: kod ve e-posta ile her cihazdan görüntüleme, girişten 7 gün öncesine kadar iptal
+- Seçilen tarihlerde dolu olan süitlerin listede işaretlenmesi
+- Bülten kaydı
 - Süit detay sayfası: fotoğraf galerisi, tam ekran görüntüleme, koşullar ve benzer süitler
 - Filtre ve arama bilgilerinin adres satırında tutulması: sonuç bağlantısı paylaşılabilir, geri/ileri tuşları çalışır
 - Eksik tarih, eksik çocuk yaşı ve bulunamayan süit için anlamlı uyarı mesajları
 - Kaydırmayla ilerleyen giriş videosu ve bölüm animasyonları
 - Mobil menü, klavyeyle kullanım ve azaltılmış hareket (`prefers-reduced-motion`) desteği
 
+## Kullanılan OOP İlkeleri
+
+| İlke | Nerede |
+|------|--------|
+| **Soyut sınıf ve kalıtım** | `Konaklama` → `Suit`, `Villa`; `RezervasyonDeposu` → `BellekDeposu`, `PostgresDepo` |
+| **Çok biçimlilik** | `tanitim()` süit ve villada farklı çalışır; servis, depo türünü bilmeden `ekle()` ve `bul()` çağırır |
+| **Kapsülleme** | Özel (`#`) alanlar; rezervasyonun durumu yalnızca `iptalEt()` ile değişir |
+| **Koleksiyonlar** | `RezervasyonServisi` kataloğu, `BellekDeposu` kayıtları `Map` ile tutar |
+| **Özel istisnalar** | `RezervasyonHatasi` → `GecersizBilgiHatasi`, `MusaitDegilHatasi`, `BulunamadiHatasi` |
+| **Kalıcı veri** | `PostgresDepo` kayıtları PostgreSQL veritabanına yazar |
+
+JavaScript'te `abstract` anahtar sözcüğü yoktur; soyut sınıflar doğrudan
+üretilmeye çalışıldığında hata verir.
+
+## UML Sınıf Diyagramı
+
+```mermaid
+classDiagram
+    class Konaklama {
+        <<abstract>>
+        -id: string
+        -ad: string
+        -m2: number
+        -kapasite: number
+        -fiyat: number
+        -indirim: number
+        +gecelikFiyat() number
+        +kapasiteUygunMu(kisi) boolean
+        +tanitim()* string
+        +olustur(kayit)$ Konaklama
+    }
+    class Suit {
+        +tanitim() string
+    }
+    class Villa {
+        +tanitim() string
+    }
+    class TarihAraligi {
+        -giris: string
+        -cikis: string
+        +gece: number
+        +cakisiyorMu(diger) boolean
+        +giriseKalanGun(bugun) number
+        +bugun()$ string
+    }
+    class Misafir {
+        -ad: string
+        -soyad: string
+        -eposta: string
+        -telefon: string
+        +tamAd() string
+        +epostaDenetle(eposta)$ string
+    }
+    class Rezervasyon {
+        +kod: string
+        +konaklamaId: string
+        +gecelikFiyat: number
+        +yetiskin: number
+        +cocukYaslari: number[]
+        -durum: string
+        +toplam() number
+        +kazanc() number
+        +iptalEdilebilirMi(bugun) boolean
+        +iptalEt(bugun) void
+    }
+    class RezervasyonDeposu {
+        <<abstract>>
+        +ekle(rezervasyon)* void
+        +bul(kod)* Rezervasyon
+        +iptalKaydet(kod)* void
+        +doluIdler(aralik)* string[]
+    }
+    class BellekDeposu {
+        -kayitlar: Map
+    }
+    class PostgresDepo {
+        -sorgu: function
+    }
+    class RezervasyonServisi {
+        -katalog: Map
+        -depo: RezervasyonDeposu
+        +doluIdler(giris, cikis) string[]
+        +olustur(istek) Rezervasyon
+        +sorgula(kod, eposta) Rezervasyon
+        +iptalEt(kod, eposta) Rezervasyon
+    }
+    class ApiIstemcisi {
+        +doluIdler(giris, cikis) string[]
+        +olustur(istek) Rezervasyon
+        +sorgula(kod, eposta) Rezervasyon
+        +iptalEt(kod, eposta) Rezervasyon
+    }
+    class RezervasyonHatasi
+    class GecersizBilgiHatasi {
+        +alan: string
+    }
+    class MusaitDegilHatasi
+    class BulunamadiHatasi
+
+    Konaklama <|-- Suit
+    Konaklama <|-- Villa
+    RezervasyonDeposu <|-- BellekDeposu
+    RezervasyonDeposu <|-- PostgresDepo
+    Error <|-- RezervasyonHatasi
+    RezervasyonHatasi <|-- GecersizBilgiHatasi
+    RezervasyonHatasi <|-- MusaitDegilHatasi
+    RezervasyonHatasi <|-- BulunamadiHatasi
+    Rezervasyon *-- Misafir
+    Rezervasyon *-- TarihAraligi
+    RezervasyonServisi o-- "*" Konaklama
+    RezervasyonServisi --> RezervasyonDeposu : kullanır
+    RezervasyonServisi ..> Rezervasyon : oluşturur
+    RezervasyonServisi ..> RezervasyonHatasi : fırlatır
+    ApiIstemcisi ..> RezervasyonServisi : HTTP
+```
+
 ## Kullanılan Teknolojiler
 
 | Teknoloji | Nerede |
 |-----------|--------|
-| **HTML5** | `index.html`, `suitler.html`, `suit-detay.html` |
+| **HTML5** | `index.html`, `suitler.html`, `suit-detay.html`, `rezervasyon.html`, `rezervasyonlarim.html` |
 | **CSS3** | `css/` altında ortak stiller ve bölüm modülleri; renk ve ölçüler `style.css` içindeki CSS değişkenlerinde |
 | **JavaScript** | `js/` altında, framework kullanılmadan |
+| **Vercel Functions (Node.js)** | `api/` altındaki sunucu uç noktaları |
+| **PostgreSQL** | Yayında Neon, yerelde ve testlerde gömülü PGlite |
+| **Node.js test aracı** | `test/` altındaki birim testleri (`node:test`) |
 | **GSAP 3.12.5 + ScrollTrigger** | Giriş ve kaydırma animasyonları (CDN üzerinden) |
 | **Google Fonts** | Playfair Display (başlıklar), Inter (metinler) |
 | **React + Tailwind CSS** | Yalnızca `react-header/` içindeki bağımsız örnek; site bu klasörü kullanmaz |
@@ -43,35 +169,20 @@ yazılmış bir otel rezervasyon arayüzü.
 
 ```mermaid
 flowchart TD
-    subgraph Sayfalar
-        A["index.html<br/>Ana sayfa"]
-        B["suitler.html<br/>Süit listesi"]
-        C["suit-detay.html<br/>Süit detayı"]
-    end
-
-    subgraph Betikler
-        M["main.js<br/>Arama çubuğu, menü, animasyonlar"]
-        L["listing.js<br/>Filtreleme ve sıralama"]
-        D["detail.js<br/>Fiyat özeti ve galeri"]
-        V[("data.js<br/>Süit kataloğu")]
-    end
-
-    A -->|"arama bilgileri"| B
-    A -->|"öne çıkan süit"| C
-    B -->|"süit, tarih, misafir"| C
-    C -->|"seçilen süit ve tarih"| A
-
-    A -.-> M
-    B -.-> M
-    B -.-> L
-    C -.-> M
-    C -.-> D
-    L --> V
-    D --> V
+    A["index.html<br/>Ana sayfa"] -->|"arama bilgileri"| B["suitler.html<br/>Süit listesi"]
+    B -->|"süit, tarih, misafir"| C["suit-detay.html<br/>Süit detayı"]
+    C -->|"tarih seçilmediyse"| A
+    C -->|"tarih seçildiyse"| D["rezervasyon.html<br/>Misafir bilgileri"]
+    D -->|"rezervasyon kodu"| E["rezervasyonlarim.html<br/>Kayıtlar ve iptal"]
+    B -.->|"müsaitlik"| P["api/<br/>Vercel Functions"]
+    C -.->|"müsaitlik"| P
+    D -.->|"kayıt"| P
+    E -.->|"sorgulama, iptal"| P
+    P --> S["RezervasyonServisi"]
+    S --> L[("PostgreSQL")]
 ```
 
-Düz oklar sayfalar arası geçişi ve veri okumayı, kesikli oklar sayfanın yüklediği
-betikleri gösterir. Bilgiler sayfalar arasında URL parametreleriyle taşınır.
+Arama bilgileri sayfalar arasında URL parametreleriyle taşınır.
 
 ## Proje Yapısı
 
@@ -80,6 +191,10 @@ kyz205-proje-grup-1/
 ├── index.html                    Ana sayfa ve arama çubuğu
 ├── suitler.html                  Süit listesi, filtreler ve sıralama
 ├── suit-detay.html               Süit detayı ve fiyat özeti
+├── rezervasyon.html              Misafir bilgi formu
+├── rezervasyonlarim.html         Rezervasyon listesi ve iptal
+├── package.json                  Bağımlılıklar ve komutlar
+├── vercel.json                   Vercel ayarları
 ├── README.md
 ├── LICENSE                       Apache License 2.0
 ├── css/
@@ -93,12 +208,40 @@ kyz205-proje-grup-1/
 │   ├── experiences.css           Deneyimler bölümü
 │   ├── listing.css               Süit listesi sayfası
 │   ├── detail.css                Süit detay sayfası
+│   ├── rezervasyon.css           Rezervasyon sayfaları
 │   └── footer.css                Alt bilgi ve bülten formu
 ├── js/
 │   ├── data.js                   Süit kataloğu ve ortak yardımcı fonksiyonlar
 │   ├── main.js                   Arama çubuğu, menü ve animasyonlar
 │   ├── listing.js                Filtreleme, sıralama ve URL eşitleme
-│   └── detail.js                 Detay sayfası, fiyat hesabı ve galeri
+│   ├── detail.js                 Detay sayfası, fiyat özeti ve galeri
+│   ├── rezervasyon.js            Rezervasyon sayfalarının arayüzü
+│   └── siniflar/
+│       ├── hatalar.js            Özel hata sınıfları
+│       ├── tarih-araligi.js      TarihAraligi
+│       ├── konaklama.js          Konaklama, Suit, Villa
+│       ├── misafir.js            Misafir
+│       ├── rezervasyon.js        Rezervasyon
+│       ├── depolar.js            RezervasyonDeposu, BellekDeposu
+│       ├── rezervasyon-servisi.js RezervasyonServisi (sunucuda çalışır)
+│       └── api-istemcisi.js      ApiIstemcisi (tarayıcıda çalışır)
+├── api/
+│   ├── musaitlik.js              GET: tarihlerdeki dolu süitler
+│   ├── rezervasyon-olustur.js    POST: yeni rezervasyon
+│   ├── rezervasyon-sorgula.js    POST: kod ve e-posta ile sorgulama
+│   ├── rezervasyon-iptal.js      POST: iptal
+│   └── bulten.js                 POST: bülten kaydı
+├── sunucu/
+│   ├── veritabani.js             Bağlantı ve tablo kurulumu
+│   ├── postgres-depo.js          PostgresDepo
+│   ├── uc-nokta.js               İstek denetimi ve hata kodları
+│   ├── siniflar.js               Ortak sınıfları sunucuya yükler
+│   └── gelistirme.js             Yerel sunucu
+├── test/
+│   ├── yukle.js                  Sınıfları ve kataloğu testlere yükler
+│   ├── model.test.js             Tarih, konaklama ve misafir testleri
+│   ├── servis.test.js            Rezervasyon, iptal ve depo testleri
+│   └── api.test.js               Uç nokta testleri
 ├── assets/
 │   ├── img/                      Görseller, logo ve favicon
 │   └── video/hero.mp4            Giriş videosu
@@ -107,24 +250,30 @@ kyz205-proje-grup-1/
 
 ## Kurulum ve Çalıştırma
 
-### Gereksinimler
+### Yerelde çalıştırma
 
-- Güncel bir web tarayıcısı
-- İnternet bağlantısı (animasyon kütüphanesi, yazı tipleri ve deneyim videoları için)
-
-Derleme veya paket kurulumu **gerekmez**.
-
-### Çalıştırma
+Node.js 20 veya üzeri ve internet bağlantısı gerekir.
 
 ```bash
 git clone https://github.com/mhmturan/kyz205-proje-grup-1.git
+cd kyz205-proje-grup-1
+npm install
+npm run dev
 ```
 
-Klasördeki `index.html` dosyasına çift tıklayın.
+Tarayıcıda `http://localhost:3000` adresini açın. Veritabanı kurmak gerekmez:
+yerel kayıtlar `.pglite/` klasöründeki gömülü PostgreSQL'de tutulur.
 
-Geliştirme sırasında VS Code **Live Server** eklentisi de kullanılabilir.
-`python -m http.server` önerilmez: videoda ileri sarmayı desteklemediği için
-giriş videosu kaydırmayla ilerlemez.
+`index.html` dosyasına çift tıklamak yeterli değildir; sayfa açılır ama
+rezervasyon için sunucu gerekir.
+
+### Vercel'de yayınlama
+
+1. Vercel'de **Add New → Project** ile bu GitHub reposunu içe aktarın ve **Deploy** deyin. Ayarları değiştirmek gerekmez.
+2. Projenin **Storage** sekmesinden **Neon (Postgres)** veritabanı oluşturup projeye bağlayın; bölge olarak **Frankfurt** seçin. `DATABASE_URL` değişkeni kendiliğinden eklenir.
+3. **Deployments** sekmesinden son sürümü **Redeploy** edin.
+
+Tablolar ilk istekte kendiliğinden oluşturulur.
 
 ## Kullanım Kılavuzu
 
@@ -154,7 +303,21 @@ Erken rezervasyon kazancınız −11.247 ₺
 Toplam                        33.750 ₺
 ```
 
-5. **Rezervasyonu Tamamla** düğmesi, seçilen süit ve tarihlerle ana sayfadaki arama çubuğuna döner.
+5. **Rezervasyonu Tamamla** düğmesine basın; ad, soyad, e-posta ve telefon girip onaylayın.
+6. **Rezervasyonlarım** sayfasında rezervasyon kodunuz görünür; kodu not edin. Başka bir cihazda kod ve e-posta ile kaydı bulabilirsiniz.
+7. Girişe en az 7 gün varsa **İptal Et** ile iptal edebilirsiniz.
+
+### Rezervasyon kuralları
+
+| Kural | Davranış |
+|-------|----------|
+| Müsaitlik | Aynı süitte tarihler kesişemez; bir rezervasyonun çıkış günü yeni giriş yapılabilir |
+| Eşzamanlı istek | Aynı süite aynı anda gelen isteklerden yalnızca biri kabul edilir; bunu veritabanı kısıtı sağlar |
+| Süre | Çevrimiçi en fazla 30 gece |
+| Görüntüleme | Kod ve e-posta birlikte doğru olmalıdır |
+| Kapasite | Yetişkin ve çocukların toplamı süit kapasitesini aşamaz |
+| Tarih | Giriş bugünden önce olamaz |
+| İptal | Girişe en az 7 gün kala yapılabilir; iptal edilen tarihler yeniden açılır |
 
 ### Fiyat hesaplama kuralları
 
@@ -187,13 +350,27 @@ Misafir sayısı ve çocuk yaşları şu an fiyatı etkilemez.
 
 Örnek: `suitler.html?kategori=balayi&sirala=fiyat-artan`
 
+## Testler
+
+26 test, gerçek PostgreSQL davranışıyla (PGlite) çalışır; dış veritabanı gerekmez:
+
+```bash
+npm test
+```
+
+| Test dosyası | Test | Kapsam |
+|--------------|-----:|--------|
+| `model.test.js` | 8 | Gece sayısı, tarih çakışması, soyut sınıf, fiyat yuvarlama, misafir doğrulaması |
+| `servis.test.js` | 14 | Bellek ve PostgreSQL depolarında tutar, çift ve eşzamanlı rezervasyon, sorgulama, iptal, geçersiz istekler |
+| `api.test.js` | 4 | Uç noktaların tam akışı, hata kodları, bülten, yerel sunucu |
+
 ## Mevcut Sınırlamalar
 
-- Proje yalnızca ön yüzden oluşur; sunucu ve veritabanı yoktur.
-- Rezervasyon kaydı, ödeme ve gerçek müsaitlik kontrolü yapılmaz.
+- Çevrimiçi ödeme ve onay e-postası yoktur.
+- Kullanıcı girişi ve otel yönetim paneli yoktur; rezervasyona kod ve e-posta ile ulaşılır.
 - Süitler, fiyatlar ve değerlendirme puanları `js/data.js` içindeki örnek verilerdir.
-- Bülten formu yalnızca e-posta biçimini denetler, adresi kaydetmez.
-- Otomatik test bulunmaz.
+- Bülten adresleri kaydedilir, ancak bülten gönderimi yoktur.
+- Testler rezervasyon sınıflarını ve API'yi kapsar; arayüz için otomatik test yoktur.
 
 ## Lisans
 

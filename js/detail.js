@@ -65,7 +65,8 @@
     giris: p.get('giris') || '',
     cikis: p.get('cikis') || '',
     yetiskin: parseInt(p.get('yetiskin'), 10) || 2,
-    cocuk: parseInt(p.get('cocuk'), 10) || 0
+    cocuk: parseInt(p.get('cocuk'), 10) || 0,
+    yaslar: p.get('yaslar') || ''
   };
   var gIn  = parseISO(arama.giris);
   var gOut = parseISO(arama.cikis);
@@ -79,6 +80,7 @@
     if (arama.giris) { q.set('giris', arama.giris); q.set('cikis', arama.cikis); }
     if (arama.yetiskin !== 2) q.set('yetiskin', String(arama.yetiskin));
     if (arama.cocuk) q.set('cocuk', String(arama.cocuk));
+    if (arama.yaslar) q.set('yaslar', arama.yaslar);
     return q.toString();
   }
 
@@ -178,21 +180,41 @@
         '<b>' + fmtTL.format(gecelik * gece) + ' ₺</b></div>'
     : '<div class="total-row"><span>Toplam, tarih seçildikten sonra hesaplanır.</span></div>';
 
-  document.getElementById('book-card').innerHTML =
-    '<span class="book-card__discount">%' + suit.indirim + ' Erken Rezervasyon</span>' +
-    '<p class="book-card__old">' + fmtTL.format(suit.fiyat) + ' ₺</p>' +
-    '<p class="book-card__price">' + fmtTL.format(gecelik) + ' ₺ <small>/ gece</small></p>' +
+  /* engel: rezervasyonu durduran neden (dolu tarih / kapasite), yoksa '' */
+  function kartiCiz(engel) {
+    var hazir = gece && !engel;
 
-    '<div class="book-card__rows">' + rows + '</div>' +
-    '<div class="book-card__totals">' + totals + '</div>' +
+    document.getElementById('book-card').innerHTML =
+      '<span class="book-card__discount">%' + suit.indirim + ' Erken Rezervasyon</span>' +
+      '<p class="book-card__old">' + fmtTL.format(suit.fiyat) + ' ₺</p>' +
+      '<p class="book-card__price">' + fmtTL.format(gecelik) + ' ₺ <small>/ gece</small></p>' +
 
-    '<a class="btn btn--gold btn--block" href="index.html?' + esc(aramaQS()) + '#booking-form">' +
-      (gece ? 'Rezervasyonu Tamamla' : 'Tarih Seç ve Rezerve Et') +
-      '<span class="btn__icon" aria-hidden="true">&#8594;</span>' +
-    '</a>' +
+      '<div class="book-card__rows">' + rows + '</div>' +
+      '<div class="book-card__totals">' + totals + '</div>' +
 
-    '<p class="book-card__note">Ücretsiz iptal · Ön ödeme yok<br>' +
-      '<a class="book-card__change" href="suitler.html">Başka süitlere göz at</a></p>';
+      (engel ? '<p class="rez-alert rez-uyari" role="status">' + esc(engel) + '</p>' : '') +
+      '<a class="btn btn--gold btn--block" href="' +
+        (hazir ? 'rezervasyon.html?' + esc(aramaQS())
+               : 'index.html?' + esc(aramaQS()) + '#booking-form') + '">' +
+        (hazir ? 'Rezervasyonu Tamamla' : engel ? 'Aramayı Değiştir' : 'Tarih Seç ve Rezerve Et') +
+        '<span class="btn__icon" aria-hidden="true">&#8594;</span>' +
+      '</a>' +
+
+      '<p class="book-card__note">Ücretsiz iptal · Ön ödeme yok<br>' +
+        '<a class="book-card__change" href="suitler.html">Başka süitlere göz at</a></p>';
+  }
+
+  if (gece && arama.yetiskin + arama.cocuk > suit.kapasite) {
+    kartiCiz('Bu süit en fazla ' + suit.kapasite + ' kişi ağırlar.');
+  } else {
+    kartiCiz('');
+    /* Müsaitlik alınamazsa kart açık kalır; son denetimi sunucu yapar */
+    if (gece) {
+      new OTEL.ApiIstemcisi().doluIdler(arama.giris, arama.cikis).then(function (dolu) {
+        if (dolu.indexOf(suit.id) > -1) kartiCiz('Bu süit seçtiğiniz tarihlerde dolu.');
+      }).catch(function (e) { console.warn(e.message); });
+    }
+  }
 
 
   /* ========================================================================
@@ -209,6 +231,8 @@
   if (benzer.length) {
     /* Arama bilgisi benzer süitlerin bağlantısında da korunur */
     var tasiyici = arama.giris ? '&giris=' + arama.giris + '&cikis=' + arama.cikis : '';
+    if (arama.yetiskin !== 2) tasiyici += '&yetiskin=' + arama.yetiskin;
+    if (arama.cocuk) tasiyici += '&cocuk=' + arama.cocuk + '&yaslar=' + encodeURIComponent(arama.yaslar);
 
     document.getElementById('similar-grid').innerHTML = benzer.map(function (s) {
       var f = AURUM.indirimliFiyat(s);

@@ -326,6 +326,12 @@
   .mobile-menu { display: none; }
 }
 
+/* Dar masaüstü: yedi menü maddesi sığsın */
+@media (min-width: 1081px) and (max-width: 1420px) {
+  .header__phone { display: none; }
+  .nav__link { letter-spacing: 0.14em; }
+}
+
 @media (max-width: 480px) {
   .brand__logo { height: 38px; }
   .site-header__inner { min-height: 72px; }

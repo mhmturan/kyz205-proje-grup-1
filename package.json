@@ -1,0 +1,19 @@
+{
+  "name": "aurum-otel-rezervasyon",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node sunucu/gelistirme.js",
+    "test": "node --test test/model.test.js test/servis.test.js test/api.test.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4"
+  }
+}

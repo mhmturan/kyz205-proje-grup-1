@@ -1295,6 +1295,16 @@
         return;
       }
 
+      /* Detay sayfasından "tarih seç" ile gelindiyse aynı süite dönülür;
+         kullanıcı başka bir kategori seçtiyse normal arama yapılır. */
+      var suitId = new URLSearchParams(window.location.search).get('suit');
+      if (suitId && !destInput.hasAttribute('data-touched')) {
+        params.delete('nerede');
+        params.set('suit', suitId);
+        window.location.href = 'suit-detay.html?' + params.toString();
+        return;
+      }
+
       say((dest ? dest + ' · ' : '') + nights + ' gece · ' + guestSummary() +
           ' — uygun süitler listeleniyor…');
       window.location.href = 'suitler.html?' + params.toString();
@@ -1362,7 +1372,7 @@
         syncGuests();
       }
 
-      if (ad) say(ad + ' seçildi — tarihleri onaylayıp rezervasyonu tamamlayın.');
+      if (ad) say(ad + ' seçildi — tarihleri seçip aramayı başlatın.');
     }
     prefillFromURL();
 
@@ -1446,10 +1456,19 @@
         return;
       }
 
-      say('Teşekkürler — kaydınız alındı.');
-      form.reset();
-
-      /* Gerçek entegrasyon: burada bülten servisine POST edilecek. */
+      var dugme = form.querySelector('[type="submit"]');
+      dugme.disabled = true;
+      fetch('/api/bulten', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ eposta: value })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('bülten: ' + r.status);
+        say('Teşekkürler — kaydınız alındı.');
+        form.reset();
+      }).catch(function () {
+        say('Kayıt yapılamadı. Lütfen tekrar deneyin.');
+      }).then(function () { dugme.disabled = false; });
     });
   }
 

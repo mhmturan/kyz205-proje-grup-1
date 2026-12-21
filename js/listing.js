@@ -42,6 +42,9 @@
   /* Rezervasyon çubuğundan taşınan arama bilgisi (yalnızca gösterim + toplam) */
   var arama = { giris: '', cikis: '', yetiskin: 2, cocuk: 0, yaslar: '', gece: 0 };
 
+  var dolu = [];               /* Seçili tarihlerde dolu süit id'leri */
+  var doluAnahtar = null;      /* dolu listesinin ait olduğu tarihler */
+
   var PRICE_MAX = 30000;   /* Kaydıracın üst ucu = "sınır yok" */
 
   var fmtTL = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
@@ -274,13 +277,14 @@
     var link = 'suit-detay.html?suit=' + encodeURIComponent(s.id) +
                (arama.giris ? '&giris=' + arama.giris + '&cikis=' + arama.cikis : '') +
                (arama.yetiskin !== 2 ? '&yetiskin=' + arama.yetiskin : '') +
-               (arama.cocuk ? '&cocuk=' + arama.cocuk : '');
+               (arama.cocuk ? '&cocuk=' + arama.cocuk + '&yaslar=' + encodeURIComponent(arama.yaslar) : '');
 
     return '' +
       '<article class="rcard">' +
         '<div class="rcard__media">' +
           '<img src="' + s.gorsel + '" alt="' + esc(s.ad) + '" loading="lazy" decoding="async">' +
           '<span class="rcard__tag">' + esc(kategoriAdi(s.kategoriler[0])) + '</span>' +
+          (dolu.indexOf(s.id) > -1 ? '<span class="rcard__tag rcard__tag--dolu">Bu tarihlerde dolu</span>' : '') +
         '</div>' +
 
         '<div class="rcard__body">' +
@@ -399,7 +403,26 @@
   window.addEventListener('popstate', function () {
     durumuURLdenOku();
     ciz();
+    musaitligiYukle();
   });
+
+  /* Seçili tarihlerde dolu süitler sunucudan gelir ve kartta işaretlenir */
+  function musaitligiYukle() {
+    var anahtar = arama.giris + '/' + arama.cikis;
+    if (anahtar === doluAnahtar) return;
+    doluAnahtar = anahtar;
+    dolu = [];
+    sonuclariCiz();
+    if (!arama.gece) return;
+    new OTEL.ApiIstemcisi().doluIdler(arama.giris, arama.cikis).then(function (idler) {
+      if (anahtar !== doluAnahtar) return;      /* Bu sırada başka tarih arandı */
+      dolu = idler;
+      sonuclariCiz();
+    }).catch(function (e) {
+      if (anahtar === doluAnahtar) doluAnahtar = null;
+      console.warn(e.message);
+    });
+  }
 
 
   /* ========================================================================
@@ -407,5 +430,6 @@
      ======================================================================== */
   durumuURLdenOku();
   ciz();
+  musaitligiYukle();
 
 })();

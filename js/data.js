@@ -72,7 +72,7 @@
             'yatak, paravanla ayrılmış nişte konumlanıyor.'
     },
     {
-      id: 'royal-villa',
+      id: 'royal-villa', tur: 'villa',
       ad: 'Royal Villa',
       kategoriler: ['ozel-havuzlu'],
       gorsel: 'assets/img/suite-03.png',
@@ -121,7 +121,7 @@
             '30 dakikalık masaj ve isteğe bağlı detoks menüsü pakete dahil.'
     },
     {
-      id: 'wellness-retreat',
+      id: 'wellness-retreat', tur: 'villa',
       ad: 'Wellness Retreat Villa',
       kategoriler: ['spa-wellness', 'ozel-havuzlu'],
       gorsel: 'assets/img/exp-01-heritage.png',
@@ -169,7 +169,7 @@
             'akşam yemeği düzenleniyor. Çıkış saati ücretsiz olarak 16:00\'ya uzatılıyor.'
     },
     {
-      id: 'romance-villa',
+      id: 'romance-villa', tur: 'villa',
       ad: 'Romance Pool Villa',
       kategoriler: ['balayi', 'ozel-havuzlu'],
       gorsel: 'assets/img/exp-03-dining.png',
@@ -236,9 +236,9 @@
     return null;
   }
 
-  /* İndirimli gecelik fiyat — 50 TL'ye yuvarlanır (fiyat etiketi temiz dursun) */
+  /* İndirimli gecelik fiyat — hesap tek yerde: js/siniflar/konaklama.js */
   function indirimliFiyat(s) {
-    return Math.round(s.fiyat * (100 - s.indirim) / 100 / 50) * 50;
+    return OTEL.Konaklama.olustur(s).gecelikFiyat();
   }
 
   global.AURUM = {
@@ -254,4 +254,4 @@
     indirimliFiyat: indirimliFiyat
   };
 
-})(window);
+})(globalThis);

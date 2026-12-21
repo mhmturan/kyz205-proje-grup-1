@@ -309,6 +309,7 @@
 }
 .rcard:hover .rcard__media img { transform: scale(1.05); }
 
+.rcard__tag.rcard__tag--dolu { top: auto; bottom: 0.75rem; color: #F2B8AD; }
 .rcard__tag {
   position: absolute;
   top: 0.75rem;

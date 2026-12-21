@@ -1,0 +1,50 @@
+/* AURUM — rezervasyon.css : rezervasyon formu ve "Rezervasyonlarım" sayfası */
+
+.rez-form { display: grid; gap: var(--space-md); max-width: 720px; }
+.rez-form__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
+.rez-form .field { width: 100%; color-scheme: dark; }
+.rez-form .field option { background-color: var(--bg-800); color: var(--text-primary); }
+.rez-form .field[aria-invalid='true'] { border-color: #E08A7B; }
+.rez-form .btn { justify-self: start; }
+.rez-form__note { max-width: none; font-size: var(--fs-caption); color: var(--text-muted); }
+
+.rez-alert {
+  padding: 0.9rem 1.1rem;
+  max-width: none;
+  border: 1px solid #E08A7B;
+  border-radius: var(--radius-md);
+  color: #F2B8AD;
+}
+.rez-alert--ok { border-color: var(--line-gold); color: var(--gold-300); }
+.rez-uyari { margin-bottom: var(--space-sm); font-size: var(--fs-small); }
+
+.rez-ozet__ad { font-family: var(--font-display); font-size: 1.4rem; font-weight: 400; }
+.rez-ozet__tur { margin-top: 0.3rem; font-size: var(--fs-caption); color: var(--text-muted); }
+
+.rez-kartlar { display: grid; gap: var(--space-md); }
+.rez-liste { display: grid; gap: var(--space-md); padding-block: clamp(2rem, 4vw, 3.5rem); }
+.rez-kart {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-md);
+  align-items: center;
+  padding: clamp(1.1rem, 2vw, 1.75rem);
+  background-color: var(--bg-800);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+}
+#rez-sorgu { margin-top: var(--space-lg); }
+.btn:disabled { opacity: 0.55; cursor: progress; }
+.rez-kart--iptal { opacity: 0.6; }
+.rez-kart__ad { font-family: var(--font-display); font-size: 1.4rem; font-weight: 400; }
+.rez-kart__kod { font-size: var(--fs-caption); letter-spacing: 0.08em; color: var(--gold-300); }
+.rez-kart__bilgi { margin-top: 0.4rem; max-width: none; font-size: var(--fs-small); color: var(--text-secondary); }
+.rez-kart__yan { display: grid; gap: 0.6rem; justify-items: end; text-align: right; }
+.rez-kart__tutar { font-family: var(--font-display); font-size: 1.4rem; color: var(--gold-300); }
+.rez-kart__not { max-width: 24ch; font-size: var(--fs-caption); color: var(--text-muted); }
+
+@media (max-width: 720px) {
+  .rez-form__grid, .rez-kart { grid-template-columns: 1fr; }
+  .rez-form .btn { width: 100%; }
+  .rez-kart__yan { justify-items: start; text-align: left; }
+}
