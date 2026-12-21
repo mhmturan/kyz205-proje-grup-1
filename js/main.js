@@ -2,7 +2,7 @@
    AURUM — main.js
    AŞAMA 2: Hero giriş animasyonu · Sinematik scroll (pin + zoom) · Rezervasyon çubuğu
    --------------------------------------------------------------------------
-   Bağımlılıklar: GSAP 3.12 + ScrollTrigger (index.html'de CDN ile yüklenir)
+   Bağımlılıklar: GSAP 3.12 + ScrollTrigger (js/vendor/)
    ========================================================================== */
 
 (function () {
@@ -12,7 +12,7 @@
 
   /* ------------------------------------------------------------------------
      0. GÜVENLİ AÇILIŞ (fail-safe)
-     GSAP yüklenemezse (CDN engeli / çevrimdışı), CSS'teki gizli başlangıç
+     GSAP yüklenemezse, CSS'teki gizli başlangıç
      durumlarını kaldırıp sayfayı statik ama TAM GÖRÜNÜR bırakıyoruz.
   ------------------------------------------------------------------------ */
   if (!window.gsap || !window.ScrollTrigger) {
@@ -95,7 +95,7 @@
 
     /* Videonun tamamı için gereken toplam tekerlek mesafesi (px).
        Küçültürsen video daha çabuk biter, büyütürsen daha ağır akar. */
-    var SCRUB_DISTANCE = 3200;
+    var SCRUB_DISTANCE = 2200;
 
     var duration = 0;
     var target = 0, current = 0;
@@ -229,16 +229,22 @@
     var lastFrameIdx = -1;
     var lastT = -1, lastQ = -1, lastCue = null;
     var running = false;
+    var lastNow = 0;
 
     function wake() {
       if (running || finished) return;
       running = true;
+      lastNow = 0;
       rafId = requestAnimationFrame(frame);
     }
 
-    function frame() {
+    function frame(now) {
+      /* Geçen süreye göre ilerler: 60 ve 144 Hz ekranda hız aynı kalır,
+         kare atlanınca hareket geride kalmaz */
+      var dt = lastNow ? Math.min(now - lastNow, 100) : 16.7;
+      lastNow = now;
       var diff = target - current;
-      current = Math.abs(diff) < 0.0005 ? target : current + diff * 0.18;
+      current = Math.abs(diff) < 0.0005 ? target : current + diff * (1 - Math.pow(0.82, dt / 16.7));
 
       if (duration > 0) {
         /* Aynı kareye tekrar seek etmek decoder'ı boşuna meşgul eder */
@@ -251,9 +257,8 @@
 
       heroVideo.style.transform = 'scale(' + (1 + current * 0.06) + ')';
 
-      /* Başlık bloğu ilk %35'te bulanıklaşarak silinir.
-         Rezervasyon çubuğu bu bloğun DIŞINDA olduğu için etkilenmez.
-         blur() pahalıdır → yalnızca değer değişince yaz, 0'da kaldır. */
+      /* Başlık bloğu ilk %35'te silinir. Rezervasyon çubuğu bu bloğun
+         DIŞINDA olduğu için etkilenmez. blur() kullanma: kare düşürüyor. */
       if (content) {
         var t = 1 - clamp(current / 0.35, 0, 1);
         t = Math.round(t * 100) / 100;
@@ -261,7 +266,6 @@
           lastT = t;
           content.style.opacity = String(t);
           content.style.transform = 'translate3d(0,' + ((1 - t) * -24) + 'px,0)';
-          content.style.filter = (t === 1 || t === 0) ? '' : 'blur(' + ((1 - t) * 10) + 'px)';
           content.style.visibility = t === 0 ? 'hidden' : '';
         }
       }
@@ -279,7 +283,6 @@
           lastQ = q;
           tagline.style.opacity = String(q);
           tagline.style.transform = 'translate3d(0,' + ((1 - q) * 20) + 'px,0)';
-          tagline.style.filter = (q === 0 || q === 1) ? '' : 'blur(' + ((1 - q) * 8) + 'px)';
         }
       }
 

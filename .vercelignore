@@ -1,3 +1,6 @@
 test
 react-header
 .pglite
+# Orijinal PNG görseller; site .webp sürümlerini kullanır
+assets/img/*-0*.png
+assets/img/heritage-placeholder.png

@@ -316,9 +316,7 @@
   left: 0.75rem;
   padding: 0.3rem 0.7rem;
   border-radius: var(--radius-pill);
-  background-color: rgba(10, 11, 14, 0.75);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background-color: rgba(10, 11, 14, 0.88);
   border: 1px solid var(--line-gold);
   font-size: var(--fs-overline);
   letter-spacing: 0.1em;

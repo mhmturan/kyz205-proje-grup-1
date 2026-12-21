@@ -16,17 +16,15 @@
      kadar aşağı iter ve 100svh'lik video ekrandan taşardı. Fixed olunca
      hero viewport'un tam tepesinden başlar, header üstüne biner.
      Ankra hedefleri style.css'teki scroll-padding-top ile korunuyor.
-     NOT: Bu yüzden header #smooth-content'in DIŞINDA durmalı — oradaki
-     will-change:transform, fixed'i viewport yerine kendine bağlardı. */
+     NOT: Header, transform alan bir kabın içine konmamalı; fixed o zaman
+     viewport yerine o kaba bağlanır. */
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: var(--z-header);
-  /* Buzlu cam */
-  background-color: rgba(7, 7, 8, 0.45);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  /* Bulanıklık YOK: sayfa kaydıkça her karede yeniden hesaplanırdı */
+  background-color: rgba(7, 7, 8, 0.6);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   transition:
     background-color var(--dur-base) var(--ease-soft),
@@ -36,14 +34,9 @@
 
 /* Sayfa kaydırılınca biraz daha opak ve gölgeli */
 .site-header.is-scrolled {
-  background-color: rgba(7, 7, 8, 0.86);
+  background-color: rgba(7, 7, 8, 0.95);
   border-bottom-color: var(--line-gold);
   box-shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.9);
-}
-
-/* backdrop-filter desteklenmeyen tarayıcıda katı zemin */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .site-header { background-color: rgba(7, 7, 8, 0.94); }
 }
 
 .site-header__inner {

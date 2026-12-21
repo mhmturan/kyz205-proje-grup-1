@@ -282,7 +282,8 @@
     return '' +
       '<article class="rcard">' +
         '<div class="rcard__media">' +
-          '<img src="' + s.gorsel + '" alt="' + esc(s.ad) + '" loading="lazy" decoding="async">' +
+          '<img src="' + s.gorsel + '" srcset="' + AURUM.gorselSeti(s.gorsel) + '" ' +
+               'sizes="(max-width: 860px) 92vw, 320px" alt="' + esc(s.ad) + '" loading="lazy" decoding="async">' +
           '<span class="rcard__tag">' + esc(kategoriAdi(s.kategoriler[0])) + '</span>' +
           (dolu.indexOf(s.id) > -1 ? '<span class="rcard__tag rcard__tag--dolu">Bu tarihlerde dolu</span>' : '') +
         '</div>' +

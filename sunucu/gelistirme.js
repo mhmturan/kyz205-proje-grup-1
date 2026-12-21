@@ -8,7 +8,7 @@ const { baglan } = require('./veritabani.js');
 
 const KOK = path.join(__dirname, '..');
 const TURLER = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp4': 'video/mp4' };
+  '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp4': 'video/mp4' };
 const API = Object.fromEntries(fs.readdirSync(path.join(KOK, 'api'))
   .map((d) => ['/api/' + path.basename(d, '.js'), require(path.join(KOK, 'api', d))]));
 

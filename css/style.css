@@ -354,7 +354,8 @@ em     { font-style: italic; }
 
 /* GSAP ScrollSmoother iskeleti — JS ile ileride aktifleşecek */
 #smooth-wrapper { position: relative; width: 100%; }
-#smooth-content { will-change: transform; }
+/* isolation: katman sırası korunur; tüm sayfayı GPU belleğine almaz */
+#smooth-content { isolation: isolate; }
 
 .container {
   width: 100%;
@@ -416,8 +417,7 @@ em     { font-style: italic; }
   width: 46vw;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(201, 169, 106, 0.16), transparent 68%);
-  filter: blur(40px);
+  background: radial-gradient(circle, rgba(201, 169, 106, 0.14), rgba(201, 169, 106, 0.05) 40%, transparent 70%);
   pointer-events: none;
 }
 

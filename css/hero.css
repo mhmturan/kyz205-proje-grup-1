@@ -44,7 +44,7 @@
   z-index: var(--z-canvas);
   overflow: hidden;
   pointer-events: none;
-  background-color: #05070D;          /* Video inerken görünen zemin */
+  background: #05070D url('../assets/video/hero-poster.webp') center / cover;   /* Video inerken ilk karesi */
 }
 
 .hero__video {

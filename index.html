@@ -29,6 +29,7 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap">
 
   <!-- ===== Stiller: global omurga + bölüm modülleri ===== -->
+  <link rel="preload" as="image" href="assets/video/hero-poster.webp" fetchpriority="high">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/header.css">
   <link rel="stylesheet" href="css/hero.css">
@@ -44,9 +45,9 @@
        başlangıç durumları (opacity:0) YALNIZCA o zaman uygulanır.        -->
   <script>document.documentElement.classList.add('js');</script>
 
-  <!-- ===== GSAP + ScrollTrigger (CDN) ===== -->
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <!-- ===== GSAP + ScrollTrigger ===== -->
+  <script defer src="js/vendor/gsap.min.js"></script>
+  <script defer src="js/vendor/ScrollTrigger.min.js"></script>
   <script defer src="js/main.js"></script>
 </head>
 
@@ -271,6 +272,7 @@
                  Kendi videonu koyarken yalnızca <source src> değişir. -->
             <video class="hero__video" id="hero-video"
                    muted playsinline preload="auto" tabindex="-1">
+              <source src="assets/video/hero-mobil.mp4" type="video/mp4" media="(max-width: 700px)">
               <source src="assets/video/hero.mp4" type="video/mp4">
             </video>
 
@@ -467,7 +469,9 @@
 
                 <figure class="heritage__media">
                   <!-- eager: perde açılırken görselin hazır olması şart -->
-                  <img src="assets/img/heritage-placeholder.png"
+                  <img src="assets/img/heritage-placeholder.webp"
+                       srcset="assets/img/heritage-placeholder-640.webp 640w, assets/img/heritage-placeholder.webp 1254w"
+                       sizes="(max-width: 700px) 92vw, 560px"
                        width="1254" height="1254" loading="eager" decoding="async"
                        alt="AURUM'un kemerli pencerelerle aydınlanan tarihi lobisi">
                   <span class="curtain" aria-hidden="true"></span>
@@ -512,7 +516,9 @@
 
               <article class="suite-card">
                 <div class="suite-card__media">
-                  <img src="assets/img/suite-01.png" width="1254" height="1254"
+                  <img src="assets/img/suite-01.webp"
+                       srcset="assets/img/suite-01-640.webp 640w, assets/img/suite-01.webp 1254w"
+                       sizes="(max-width: 700px) 80vw, 440px" width="1254" height="1254"
                        loading="lazy" decoding="async"
                        alt="Executive Suite'in deniz manzaralı penceresi">
                 </div>
@@ -535,7 +541,9 @@
 
               <article class="suite-card">
                 <div class="suite-card__media">
-                  <img src="assets/img/suite-02.png" width="1254" height="1254"
+                  <img src="assets/img/suite-02.webp"
+                       srcset="assets/img/suite-02-640.webp 640w, assets/img/suite-02.webp 1254w"
+                       sizes="(max-width: 700px) 80vw, 440px" width="1254" height="1254"
                        loading="lazy" decoding="async"
                        alt="Deluxe Suite'in kemerli penceresi ve şöminesi">
                 </div>
@@ -558,7 +566,9 @@
 
               <article class="suite-card">
                 <div class="suite-card__media">
-                  <img src="assets/img/suite-03.png" width="1254" height="1254"
+                  <img src="assets/img/suite-03.webp"
+                       srcset="assets/img/suite-03-640.webp 640w, assets/img/suite-03.webp 1254w"
+                       sizes="(max-width: 700px) 80vw, 440px" width="1254" height="1254"
                        loading="lazy" decoding="async"
                        alt="Royal Villa'nın özel sonsuzluk havuzu">
                 </div>
@@ -814,7 +824,9 @@
 
                 <figure class="g-photo g-photo--1">
                   <span class="g-photo__inner">
-                    <img src="assets/img/gallery-01.png" width="1254" height="1254"
+                    <img src="assets/img/gallery-01.webp"
+                       srcset="assets/img/gallery-01-640.webp 640w, assets/img/gallery-01.webp 1254w"
+                       sizes="(max-width: 700px) 92vw, 560px" width="1254" height="1254"
                          loading="lazy" decoding="async"
                          alt="Mum ışığıyla aydınlanan spa havuzu">
                   </span>
@@ -822,7 +834,9 @@
 
                 <figure class="g-photo g-photo--2">
                   <span class="g-photo__inner">
-                    <img src="assets/img/gallery-02.png" width="1254" height="1254"
+                    <img src="assets/img/gallery-02.webp"
+                       srcset="assets/img/gallery-02-640.webp 640w, assets/img/gallery-02.webp 1254w"
+                       sizes="(max-width: 700px) 92vw, 560px" width="1254" height="1254"
                          loading="lazy" decoding="async"
                          alt="Sarkıt lambanın altında hazırlanmış akşam yemeği masası">
                   </span>
@@ -830,7 +844,9 @@
 
                 <figure class="g-photo g-photo--3">
                   <span class="g-photo__inner">
-                    <img src="assets/img/gallery-03.png" width="1254" height="1254"
+                    <img src="assets/img/gallery-03.webp"
+                       srcset="assets/img/gallery-03-640.webp 640w, assets/img/gallery-03.webp 1254w"
+                       sizes="(max-width: 700px) 92vw, 560px" width="1254" height="1254"
                          loading="lazy" decoding="async"
                          alt="Gün batımına bakan teras">
                   </span>
@@ -881,7 +897,9 @@
                          aria-hidden="true" tabindex="-1">
                     <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
                   </video>
-                  <img class="exp-card__cover" src="assets/img/exp-01-heritage.png"
+                  <img class="exp-card__cover" src="assets/img/exp-01-heritage.webp"
+                       srcset="assets/img/exp-01-heritage-640.webp 640w, assets/img/exp-01-heritage.webp 1254w"
+                       sizes="(max-width: 700px) 92vw, 400px"
                        width="1254" height="1254" loading="lazy" decoding="async"
                        alt="Tarihi sütunlu cephe">
                   <span class="exp-card__overlay" aria-hidden="true"></span>
@@ -901,7 +919,9 @@
                          aria-hidden="true" tabindex="-1">
                     <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
                   </video>
-                  <img class="exp-card__cover" src="assets/img/exp-02-boat.png"
+                  <img class="exp-card__cover" src="assets/img/exp-02-boat.webp"
+                       srcset="assets/img/exp-02-boat-640.webp 640w, assets/img/exp-02-boat.webp 1254w"
+                       sizes="(max-width: 700px) 92vw, 400px"
                        width="1254" height="1254" loading="lazy" decoding="async"
                        alt="Koyda demirlemiş yelkenli">
                   <span class="exp-card__overlay" aria-hidden="true"></span>
@@ -921,7 +941,9 @@
                          aria-hidden="true" tabindex="-1">
                     <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
                   </video>
-                  <img class="exp-card__cover" src="assets/img/exp-03-dining.png"
+                  <img class="exp-card__cover" src="assets/img/exp-03-dining.webp"
+                       srcset="assets/img/exp-03-dining-640.webp 640w, assets/img/exp-03-dining.webp 1254w"
+                       sizes="(max-width: 700px) 92vw, 400px"
                        width="1254" height="1254" loading="lazy" decoding="async"
                        alt="Işıklandırılmış akşam yemeği servisi">
                   <span class="exp-card__overlay" aria-hidden="true"></span>
@@ -941,7 +963,9 @@
                          aria-hidden="true" tabindex="-1">
                     <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
                   </video>
-                  <img class="exp-card__cover" src="assets/img/exp-04-event.png"
+                  <img class="exp-card__cover" src="assets/img/exp-04-event.webp"
+                       srcset="assets/img/exp-04-event-640.webp 640w, assets/img/exp-04-event.webp 1254w"
+                       sizes="(max-width: 700px) 92vw, 400px"
                        width="1254" height="1254" loading="lazy" decoding="async"
                        alt="Etkinlik salonu düzeni">
                   <span class="exp-card__overlay" aria-hidden="true"></span>

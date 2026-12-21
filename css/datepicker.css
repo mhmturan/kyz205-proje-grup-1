@@ -30,10 +30,11 @@
   gap: var(--space-xs);
   padding: 0.55rem 0.82rem 0.55rem 0.5rem;
   border-radius: var(--radius-pill);
-  /* Cam efekti (istenen değerler) + style.css blur token'ı ile uyumlu */
-  -webkit-backdrop-filter: blur(10px) saturate(150%);
-  backdrop-filter: blur(10px) saturate(150%);
-  background-color: rgba(16, 17, 22, 0.42);     /* Yarı saydam antrasit */
+  /* Bulanıklık YOK: altındaki video her karede değiştiği için kaydırmayı
+     kastırıyordu. Yerine daha opak zemin. (.glass'ın blur'unu da kapatır) */
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: rgba(16, 17, 22, 0.8);
   box-shadow: var(--shadow-lg), var(--glass-highlight);
 }
 .booking-bar__submit { padding-inline: 2rem; }

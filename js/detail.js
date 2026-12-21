@@ -139,7 +139,9 @@
   function shot(index, sinif, extra) {
     return '<button class="shot ' + sinif + '" type="button" data-shot="' + index + '" ' +
              'aria-label="' + esc(suit.ad) + ' fotoğraf ' + (index + 1) + '">' +
-             '<img src="' + foto[index] + '" alt="' + esc(suit.ad) + '" ' +
+             '<img src="' + foto[index] + '" srcset="' + AURUM.gorselSeti(foto[index]) + '" ' +
+             'sizes="' + (index === 0 ? '(max-width: 700px) 92vw, 860px' : '(max-width: 700px) 46vw, 420px') + '" ' +
+             'alt="' + esc(suit.ad) + '" ' +
              (index === 0 ? 'fetchpriority="high"' : 'loading="lazy"') + ' decoding="async">' +
              (extra || '') +
            '</button>';
@@ -237,7 +239,8 @@
     document.getElementById('similar-grid').innerHTML = benzer.map(function (s) {
       var f = AURUM.indirimliFiyat(s);
       return '<a class="mini" href="suit-detay.html?suit=' + s.id + tasiyici + '">' +
-               '<div class="mini__media"><img src="' + s.gorsel + '" alt="' + esc(s.ad) +
+               '<div class="mini__media"><img src="' + s.gorsel + '" srcset="' + AURUM.gorselSeti(s.gorsel) +
+                 '" sizes="(max-width: 700px) 92vw, 440px" alt="' + esc(s.ad) +
                  '" loading="lazy" decoding="async"></div>' +
                '<div class="mini__body">' +
                  '<h3 class="mini__name">' + esc(s.ad) + '</h3>' +

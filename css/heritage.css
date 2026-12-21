@@ -41,8 +41,6 @@
 
   /* Ana zeminden cam efektiyle ayrışır */
   background-color: rgba(255, 255, 255, 0.035);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  backdrop-filter: blur(20px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow: var(--shadow-lg), var(--glass-highlight);
 }
@@ -62,10 +60,6 @@
 /* JS varken panel gizli başlar (GSAP opacity/y sürer) → sıçrama olmaz */
 .js .heritage-panel { opacity: 0; }
 
-/* backdrop-filter yoksa katı zemine düş */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .heritage-panel { background-color: var(--bg-800); }
-}
 
 
 /* ==========================================================================
@@ -217,9 +211,7 @@
   text-align: center;
 
   border-radius: var(--radius-md);
-  background-color: rgba(10, 11, 14, 0.72);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
+  background-color: rgba(10, 11, 14, 0.88);
   border: 1px solid var(--glass-border-gold);
   box-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.85);
 
