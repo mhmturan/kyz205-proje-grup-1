@@ -181,6 +181,7 @@
       /* Önerilen: önce misafir puanı, indirim yalnızca ince ayar yapar
          (indirim katsayısı büyük olsaydı düşük puanlı ucuz oda başa geçerdi). */
       default: kopya.sort(function (a, b) {
+        if (!a.oneCikan !== !b.oneCikan) return a.oneCikan ? -1 : 1;   /* Öne çıkan hep en üstte */
         return (b.puan * 10 + b.indirim * 0.3) - (a.puan * 10 + a.indirim * 0.3);
       });
     }
@@ -291,7 +292,7 @@
         '<div class="rcard__body">' +
           '<div>' +
             '<h3 class="rcard__name">' + esc(s.ad) + '</h3>' +
-            '<p class="rcard__meta">' + s.m2 + ' m² · ' + s.kapasite + ' kişi · ' +
+            '<p class="rcard__meta">' + (s.konum ? esc(s.konum) + ' · ' : '') + s.m2 + ' m² · ' + s.kapasite + ' kişi · ' +
               esc(s.manzara) + ' manzarası</p>' +
             '<p class="rcard__desc">' + esc(s.aciklama) + '</p>' +
 

@@ -14,7 +14,7 @@
   'use strict';
 
   var KATEGORILER = [
-    { slug: 'eylul-firsatlari', label: 'Eylül Fırsatları' },
+    { slug: 'eylul-firsatlari', label: 'Yılbaşı Fırsatları' },
     { slug: 'bogaz-manzarali',  label: 'Boğaz Manzaralı Süitler' },
     { slug: 'spa-wellness',     label: 'Spa & Wellness' },
     { slug: 'ozel-havuzlu',     label: 'Özel Havuzlu Villalar' },
@@ -35,8 +35,28 @@
 
   /* fiyat  : indirimsiz gecelik liste fiyatı (TL)
      indirim: erken rezervasyon yüzdesi
-     galeri : detay sayfasındaki görsel şeridi (ilki büyük gösterilir)      */
+     galeri : detay sayfasındaki görsel şeridi (ilki büyük gösterilir)
+     konum  : (isteğe bağlı) ana otelin dışındaki süitlerin şehri ve ülkesi
+     oneCikan: (isteğe bağlı) true ise "Önerilen" sıralamada en üstte durur  */
   var SUITLER = [
+    {
+      id: 'belgrad-suite',
+      ad: 'Belgrad Riverside Suite',
+      konum: 'Belgrad, Sırbistan', oneCikan: true,
+      kategoriler: ['spa-wellness'],
+      gorsel: 'assets/img/heritage-placeholder.webp',
+      galeri: ['assets/img/heritage-placeholder.webp', 'assets/img/gallery-01.webp',
+               'assets/img/gallery-02.webp'],
+      m2: 84, kapasite: 3, yatak: '1 King Size + 1 Tek Kişilik', manzara: 'Şehir',
+      ozellikler: ['Jakuzi', 'Spa Erişimi', 'Kahvaltı Dahil'],
+      dahil: ['Serpme kahvaltı', 'Sınırsız spa erişimi', 'Havalimanı transferi', 'Hızlı Wi-Fi'],
+      puan: 9.5, yorum: 64, fiyat: 16900, indirim: 20,
+      aciklama: 'Sırbistan\'ın başkentinde, Sava ile Tuna\'nın buluştuğu noktaya yakın, spa erişimli şehir süiti.',
+      uzun: 'AURUM\'un Belgrad\'daki süiti, Sava ile Tuna nehirlerinin buluştuğu Kalemegdan çevresine yürüme ' +
+            'mesafesinde yer alıyor. Ayrı oturma alanı üç kişiye kadar rahat bir konaklama sunuyor; banyoda iki ' +
+            'kişilik bir jakuzi var. Kapalı havuz ve sauna konaklama boyunca sınırsız kullanılabiliyor, ' +
+            'havalimanı transferi de fiyata dahil.'
+    },
     {
       id: 'executive-suite',
       ad: 'Executive Suite',

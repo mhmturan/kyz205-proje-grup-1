@@ -19,7 +19,7 @@ kayıtlar PostgreSQL veritabanında saklanır. Site Vercel üzerinde çalışaca
 - Kategori, giriş–çıkış tarihi ve misafir sayısı ile süit arama
 - Aralık seçimli takvim: geniş ekranda iki ay, dar ekranda tek ay
 - Misafir seçimi: 1–8 yetişkin, 0–6 çocuk; her çocuk için yaş seçimi zorunlu
-- 5 kategoride 10 süit ve villa
+- 5 kategoride 11 süit ve villa (biri Belgrad, Sırbistan'da)
 - Kategori, gecelik fiyat, kapasite, manzara ve oda özelliğine göre filtreleme
 - Önerilen, fiyat, misafir puanı ve indirim oranına göre sıralama
 - Erken rezervasyon indirimi, gece sayısına göre toplam tutar ve kazanç hesaplama
@@ -33,6 +33,7 @@ kayıtlar PostgreSQL veritabanında saklanır. Site Vercel üzerinde çalışaca
 - Filtre ve arama bilgilerinin adres satırında tutulması: sonuç bağlantısı paylaşılabilir, geri/ileri tuşları çalışır
 - Eksik tarih, eksik çocuk yaşı ve bulunamayan süit için anlamlı uyarı mesajları
 - Kaydırmayla ilerleyen giriş videosu ve bölüm animasyonları
+- Yılbaşı teması: kapatılabilir kar efekti, ışık zinciri, çam dalları ve yeni yıl geri sayımı
 - Mobil menü, klavyeyle kullanım ve azaltılmış hareket (`prefers-reduced-motion`) desteği
 
 ## Kullanılan OOP İlkeleri
@@ -209,6 +210,7 @@ kyz205-proje-grup-1/
 │   ├── listing.css               Süit listesi sayfası
 │   ├── detail.css                Süit detay sayfası
 │   ├── rezervasyon.css           Rezervasyon sayfaları
+│   ├── yilbasi.css               Yılbaşı teması (kaldırılabilir)
 │   └── footer.css                Alt bilgi ve bülten formu
 ├── js/
 │   ├── data.js                   Süit kataloğu ve ortak yardımcı fonksiyonlar
@@ -216,6 +218,7 @@ kyz205-proje-grup-1/
 │   ├── listing.js                Filtreleme, sıralama ve URL eşitleme
 │   ├── detail.js                 Detay sayfası, fiyat özeti ve galeri
 │   ├── rezervasyon.js            Rezervasyon sayfalarının arayüzü
+│   ├── yilbasi.js                Kar efekti, süsler ve geri sayım
 │   ├── kutuphane/                GSAP kütüphanesi
 │   └── siniflar/
 │       ├── hatalar.js            Özel hata sınıfları

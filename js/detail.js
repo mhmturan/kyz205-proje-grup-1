@@ -36,6 +36,7 @@
 
   /* Tekrar eden ikonlar tek yerde */
   var ICON = {
+    pin:  '<path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
     tick: '<path d="m4 12.5 5 5 11-11"/>',
     area: '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M8 3.5v17M3.5 8h17"/>',
     guest:'<path d="M17 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="10" cy="7" r="3.2"/>',
@@ -104,6 +105,7 @@
   }).join('');
 
   document.getElementById('meta').innerHTML =
+    (suit.konum ? '<span>' + svg(ICON.pin) + esc(suit.konum) + '</span>' : '') +
     '<span>' + svg(ICON.area)  + esc(suit.m2) + ' m²</span>' +
     '<span>' + svg(ICON.guest) + esc(suit.kapasite) + ' kişiye kadar</span>' +
     '<span>' + svg(ICON.bed)   + esc(suit.yatak) + '</span>' +
@@ -244,7 +246,7 @@
                  '" loading="lazy" decoding="async"></div>' +
                '<div class="mini__body">' +
                  '<h3 class="mini__name">' + esc(s.ad) + '</h3>' +
-                 '<p class="mini__meta">' + s.m2 + ' m² · ' + s.kapasite + ' kişi · ' +
+                 '<p class="mini__meta">' + (s.konum ? esc(s.konum) + ' · ' : '') + s.m2 + ' m² · ' + s.kapasite + ' kişi · ' +
                    esc(s.manzara) + ' manzarası</p>' +
                  '<p class="mini__price"><s>' + fmtTL.format(s.fiyat) + ' ₺</s>' +
                    fmtTL.format(f) + ' ₺ </p>' +

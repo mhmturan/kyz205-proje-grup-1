@@ -851,7 +851,7 @@
        almanın yolu bu seçenek. */
     var POPULAR = [
       { label: 'Tüm Kategoriler',         value: '',                        icon: 'all' },
-      { label: 'Eylül Fırsatları',        value: 'Eylül Fırsatları',        icon: 'tag' },
+      { label: 'Yılbaşı Fırsatları',      value: 'Yılbaşı Fırsatları',      icon: 'tag' },
       { label: 'Boğaz Manzaralı Süitler', value: 'Boğaz Manzaralı Süitler', icon: 'view' },
       { label: 'Spa & Wellness',          value: 'Spa & Wellness',          icon: 'spa' },
       { label: 'Özel Havuzlu Villalar',   value: 'Özel Havuzlu Villalar',   icon: 'pool' },
