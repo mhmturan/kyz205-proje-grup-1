@@ -33,7 +33,10 @@
      veritabanındadır. Depolama kapalıysa kayıtlar kod + e-posta ile bulunur. */
   var ANAHTAR = 'aurum.kodlar';
   function kodlariOku() {
-    try { return JSON.parse(localStorage.getItem(ANAHTAR)) || []; } catch (e) { return []; }
+    try {
+      var liste = JSON.parse(localStorage.getItem(ANAHTAR));
+      return Array.isArray(liste) ? liste.filter(function (k) { return k && k.kod; }) : [];
+    } catch (e) { return []; }
   }
   function koduSakla(r) {
     var liste = kodlariOku().filter(function (k) { return k.kod !== r.kod; });
@@ -49,7 +52,7 @@
   function formSayfasi() {
     var form = document.getElementById('rez-form');
     var uyari = document.getElementById('rez-hata');
-    var yetiskin = parseInt(p.get('yetiskin') || '2', 10);
+    var yetiskin = Math.max(1, parseInt(p.get('yetiskin'), 10) || 2);
     var cocuk = Math.min(6, Math.max(0, parseInt(p.get('cocuk'), 10) || 0));
     var konaklama, aralik;
 
@@ -57,7 +60,12 @@
       var kayit = AURUM.suitBul(p.get('suit'));
       if (!kayit) throw new OTEL.BulunamadiHatasi('Seçilen süit bulunamadı.');
       konaklama = OTEL.Konaklama.olustur(kayit);
-      aralik = new OTEL.TarihAraligi(p.get('giris') || '', p.get('cikis') || '');
+      aralik = new OTEL.TarihAraligi(p.get('giris'), p.get('cikis'));
+      var engel = aralik.rezervasyonEngeli(OTEL.TarihAraligi.bugun());
+      if (engel) throw new OTEL.GecersizBilgiHatasi(engel, 'tarih');
+      if (!konaklama.kapasiteUygunMu(yetiskin + cocuk)) {
+        throw new OTEL.GecersizBilgiHatasi(konaklama.ad + ' en fazla ' + konaklama.kapasite + ' kişi ağırlar.');
+      }
     } catch (e) {
       document.getElementById('notfound').hidden = false;
       document.getElementById('notfound-metin').textContent = hataMetni(e);

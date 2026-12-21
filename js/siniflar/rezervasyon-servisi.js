@@ -5,7 +5,7 @@
   const { GecersizBilgiHatasi, BulunamadiHatasi, Konaklama, Misafir, Rezervasyon, TarihAraligi } = kok.OTEL;
 
   const HARFLER = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   /* 32 karakter; karışan I/O/0/1 yok */
-  const EN_FAZLA_GECE = 30;
+  const KOD_DESENI = /^AUR-[A-HJ-NP-Z2-9]{8}$/;
 
   class RezervasyonServisi {
     #katalog; #depo; #bugun;
@@ -23,12 +23,8 @@
       if (!konaklama) throw new BulunamadiHatasi('Seçilen süit bulunamadı.');
 
       const aralik = new TarihAraligi(giris, cikis);
-      if (aralik.giriseKalanGun(this.#bugun()) < 0) {
-        throw new GecersizBilgiHatasi('Giriş tarihi geçmişte olamaz.', 'tarih');
-      }
-      if (aralik.gece > EN_FAZLA_GECE) {
-        throw new GecersizBilgiHatasi('Çevrimiçi en fazla ' + EN_FAZLA_GECE + ' gece rezervasyon yapılabilir.', 'tarih');
-      }
+      const engel = aralik.rezervasyonEngeli(this.#bugun());
+      if (engel) throw new GecersizBilgiHatasi(engel, 'tarih');
 
       const yeni = new Rezervasyon({
         kod: RezervasyonServisi.#kodUret(),
@@ -47,7 +43,8 @@
     /* Kod tek başına yetmez: e-posta da eşleşmeli. Hangisinin yanlış
        olduğu söylenmez ki başkasının kaydı yoklanamasın. */
     async sorgula(kod, eposta) {
-      const r = await this.#depo.bul(String(kod || '').trim().toUpperCase());
+      const temiz = typeof kod === 'string' ? kod.trim().toUpperCase() : '';
+      const r = KOD_DESENI.test(temiz) ? await this.#depo.bul(temiz) : null;
       if (!r || r.misafir.eposta !== Misafir.epostaDuzelt(eposta)) {
         throw new BulunamadiHatasi('Bu kod ve e-posta ile eşleşen rezervasyon bulunamadı.');
       }

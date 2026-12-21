@@ -59,11 +59,6 @@
   var slugBul        = AURUM.slugBul;
   var indirimliFiyat = AURUM.indirimliFiyat;
 
-  function parseISO(str) {
-    var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || '');
-    return p ? new Date(+p[1], +p[2] - 1, +p[3]) : null;
-  }
-
   function esc(str) {
     return String(str).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -100,14 +95,15 @@
     if (nerede && state.kategori.indexOf(nerede) === -1) state.kategori.push(nerede);
 
     /* Arama özeti */
-    arama.giris = p.get('giris') || '';
-    arama.cikis = p.get('cikis') || '';
+    /* Adresteki tarih doğrulanmadan sayfaya yazılmaz; bozuk veya geçmiş tarih yok sayılır */
+    var aralik = OTEL.TarihAraligi.oku(p.get('giris'), p.get('cikis'));
+    if (aralik && aralik.giriseKalanGun(OTEL.TarihAraligi.bugun()) < 0) aralik = null;
+    arama.giris = aralik ? aralik.giris : '';
+    arama.cikis = aralik ? aralik.cikis : '';
+    arama.gece = aralik ? aralik.gece : 0;
     arama.yetiskin = parseInt(p.get('yetiskin'), 10) || 2;
     arama.cocuk = parseInt(p.get('cocuk'), 10) || 0;
     arama.yaslar = p.get('yaslar') || '';
-
-    var g = parseISO(arama.giris), c = parseISO(arama.cikis);
-    arama.gece = (g && c && c > g) ? Math.round((c - g) / 86400000) : 0;
   }
 
   function URLyiYaz(pushState) {
@@ -315,7 +311,7 @@
             '<span class="price__unit">gecelik</span>' +
             (toplam ? '<span class="price__total">' + arama.gece + ' gece · ' +
                       fmtTL.format(toplam) + ' ₺</span>' : '') +
-            '<a class="btn btn--gold rcard__cta" href="' + link + '">İncele</a>' +
+            '<a class="btn btn--gold rcard__cta" href="' + esc(link) + '">İncele</a>' +
           '</div>' +
         '</div>' +
       '</article>';

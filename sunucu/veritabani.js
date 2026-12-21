@@ -26,6 +26,13 @@ const SEMA = [
      olusturma timestamptz NOT NULL DEFAULT now(),
      CONSTRAINT cakisma_yok EXCLUDE USING gist
        (konaklama_id WITH =, daterange(giris, cikis) WITH &&) WHERE (durum = 'onayli')
+   )`,
+  /* Saatlik istek sayacı (sunucu/istek-siniri.js) */
+  `CREATE TABLE IF NOT EXISTS istek_sayaci (
+     anahtar text NOT NULL,
+     saat integer NOT NULL,
+     adet integer NOT NULL,
+     PRIMARY KEY (anahtar, saat)
    )`
 ];
 
@@ -42,8 +49,9 @@ async function kur() {
     const sql = neon(url);
     calistir = (metin, prm) => sql.query(metin, prm);
   }
+  /* Şemaya en son eklenen tabloya bakılır ki eski veritabanları da tamamlansın */
   const varMi = async () =>
-    (await calistir("SELECT to_regclass('rezervasyonlar') IS NOT NULL AS v", []))[0].v;
+    (await calistir("SELECT to_regclass('istek_sayaci') IS NOT NULL AS v", []))[0].v;
   if (await varMi()) return;
   try {
     for (const komut of SEMA) await calistir(komut, []);

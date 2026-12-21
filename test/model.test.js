@@ -23,6 +23,18 @@ test('TarihAraligi: kesişen aralıklar çakışır, uç uca olanlar çakışmaz
   assert.equal(a.cakisiyorMu(new TarihAraligi('2027-01-08', '2027-01-10')), false);
 });
 
+test('TarihAraligi: güvenilmeyen girdi null döner, rezervasyon sınırları uygulanır', () => {
+  for (const g of ['"><img src=x onerror=alert(1)>', null, ['2027-01-10'], '0000-01-01', '9999-01-01']) {
+    assert.equal(TarihAraligi.oku(g, '2027-01-13'), null);
+  }
+  const engel = (g, c) => TarihAraligi.oku(g, c).rezervasyonEngeli('2027-01-01');
+  assert.equal(engel('2027-01-01', '2027-01-31'), '');
+  assert.match(engel('2026-12-31', '2027-01-02'), /geçmişte/);
+  assert.match(engel('2027-01-01', '2027-02-01'), /30 gece/);
+  assert.equal(engel('2028-01-01', '2028-01-02'), '');
+  assert.match(engel('2028-01-02', '2028-01-03'), /1 yıl/);
+});
+
 test('Konaklama: soyuttur, doğrudan üretilemez', () => {
   assert.throws(() => new Konaklama({}), TypeError);
 });

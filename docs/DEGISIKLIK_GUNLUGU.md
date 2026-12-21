@@ -6,6 +6,14 @@ için oluşturulmuştur.
 
 ## Değişiklik Günlüğü (Changelog)
 
+### 2026-12-22 — Güvenlik ve Hata Düzeltmeleri
+
+- Liste ve detay sayfalarında adres satırındaki tarih üzerinden kod çalıştırılabilmesi (XSS) engellendi.
+- Güvenlik başlıkları ve saatlik istek sınırı eklendi; rezervasyon en fazla 1 yıl sonrasına yapılabiliyor.
+- Bozuk girdilerin sunucu hatasına (500) yol açması düzeltildi.
+- Geçmiş tarih, kapasite ve 30 gece sınırı form açılmadan bildiriliyor.
+- Orta genişlikteki ekranlarda süit kartlarının daralması düzeltildi.
+
 ### 2026-12-21 — Dokümantasyon ve Erişilebilirlik Düzenlemeleri
 
 - **`README.md`**
@@ -30,7 +38,7 @@ Teslim ve sunum öncesinde aşağıdaki adımların tarayıcıda doğrulanması 
 - [ ] `suit-detay.html`: Fotoğraf galerisi, tam ekran görünüm ve indirimli fiyat özeti
 - [ ] `rezervasyon.html`: Eksik/hatalı bilgi doğrulaması ve yeni rezervasyon kodu üretimi
 - [ ] `rezervasyonlarim.html`: Kod + e-posta ile sorgulama ve 7 gün kuralına göre iptal
-- [ ] `npm test`: 26 otomatik testin gömülü PGlite üzerinde hatasız geçtiğinin doğrulanması
+- [ ] `npm test`: 30 otomatik testin gömülü PGlite üzerinde hatasız geçtiğinin doğrulanması
 
 ## Rapor (Word) İçin Toplanacak Ekran Görüntüleri
 
@@ -39,5 +47,5 @@ Teslim ve sunum öncesinde aşağıdaki adımların tarayıcıda doğrulanması 
 - [ ] Süit detay ve fiyat özeti (`suit-detay.html`)
 - [ ] Rezervasyon formu ve onay ekranı (`rezervasyon.html`)
 - [ ] Rezervasyonlarım sorgulama ekranı (`rezervasyonlarim.html`)
-- [ ] Terminal `npm test` çıktısı (26/26 test)
+- [ ] Terminal `npm test` çıktısı (30/30 test)
 - [ ] GitHub commit geçmişi ve UML sınıf diyagramı

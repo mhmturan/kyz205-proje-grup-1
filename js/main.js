@@ -845,7 +845,7 @@
        Klavye: ↓/Enter/Boşluk açar · ↑↓ Home/End gezinir · Tab sıradaki
        seçeneğe geçer, sondan tarih alanına çıkar · Esc kapatır.
        =============================================================== */
-    var DEST_PLACEHOLDER = 'Nerde Kalmak İstiyorsunuz?';
+    var DEST_PLACEHOLDER = 'Nerede Kalmak İstiyorsunuz?';
 
     /* value '' = kategori kısıtı yok. Yazı silinemediği için seçimi geri
        almanın yolu bu seçenek. */
@@ -989,6 +989,9 @@
     var fmtAria  = new Intl.DateTimeFormat('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
     var today = startOfDay(new Date());
+    /* Sınırlar sunucudakiyle aynı: js/siniflar/tarih-araligi.js */
+    var sonGun = addDays(today, 365);
+    var EN_FAZLA_GECE = 30;
     var from  = today;                 /* Varsayılan: bugün → yarın */
     var to    = addDays(today, 1);
     var cursor = new Date(from.getFullYear(), from.getMonth(), 1);
@@ -1013,7 +1016,7 @@
       for (var d = 1; d <= days; d++) {
         var date = new Date(year, month, d);
         var cls = 'dp-day';
-        var disabled = date < today;
+        var disabled = date < today || date > sonGun;
         if (disabled) cls += ' is-disabled';
         if (sameDay(date, today)) cls += ' is-today';
         if (sameDay(date, from)) cls += ' is-start' + (rangeOpen ? ' is-range-open' : '');
@@ -1262,6 +1265,10 @@
       }
 
       var nights = nightsBetween(parseISO(inVal.value), parseISO(outVal.value));
+      if (nights > EN_FAZLA_GECE) {
+        say('Çevrimiçi en fazla ' + EN_FAZLA_GECE + ' gece rezervasyon yapılabilir.');
+        return;
+      }
       var dest   = destInput ? destInput.value.trim() : '';
 
       /* Arama, sonuç sayfasına parametrelerle taşınır (suitler.html onu okur).
@@ -1359,7 +1366,7 @@
       /* ---- Tarihler ---- */
       var g = parseISO(p.get('giris') || '');
       var c = parseISO(p.get('cikis') || '');
-      if (g && c && c > g) {
+      if (g && c && c > g && g >= today) {
         from = g;
         to = c;
         picking = 'from';

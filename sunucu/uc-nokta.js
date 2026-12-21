@@ -2,10 +2,12 @@
 const { OTEL, AURUM } = require('./siniflar.js');
 const { sorgu } = require('./veritabani.js');
 const { PostgresDepo } = require('./postgres-depo.js');
+const { sinirAsildiMi } = require('./istek-siniri.js');
 
 const servis = new OTEL.RezervasyonServisi(AURUM.SUITLER, new PostgresDepo(sorgu));
 
-function ucNokta(yontem, isle, basariKodu = 200) {
+/* sinir: { islem, saatlik } verilirse aynı adresten gelen istekler sınırlanır */
+function ucNokta(yontem, isle, { basariKodu = 200, sinir = null } = {}) {
   return async function (req, res) {
     res.setHeader('Cache-Control', 'no-store');
     if (req.method !== yontem) {
@@ -19,6 +21,10 @@ function ucNokta(yontem, isle, basariKodu = 200) {
         if (!girdi || typeof girdi !== 'object' || Array.isArray(girdi)) {
           throw new OTEL.GecersizBilgiHatasi('Geçersiz istek.');
         }
+      }
+      if (sinir && await sinirAsildiMi(req, sinir.islem, sinir.saatlik)) {
+        res.setHeader('Retry-After', '3600');
+        return res.status(429).json({ hata: 'Çok fazla istek gönderdiniz. Lütfen daha sonra tekrar deneyin.' });
       }
       return res.status(basariKodu).json(await isle(girdi, servis));
     } catch (e) {

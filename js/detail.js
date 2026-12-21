@@ -62,16 +62,18 @@
     return;
   }
 
+  /* Adresteki tarih doğrulanmadan sayfaya yazılmaz */
+  var aralik = OTEL.TarihAraligi.oku(p.get('giris'), p.get('cikis'));
   var arama = {
-    giris: p.get('giris') || '',
-    cikis: p.get('cikis') || '',
+    giris: aralik ? aralik.giris : '',
+    cikis: aralik ? aralik.cikis : '',
     yetiskin: parseInt(p.get('yetiskin'), 10) || 2,
     cocuk: parseInt(p.get('cocuk'), 10) || 0,
     yaslar: p.get('yaslar') || ''
   };
   var gIn  = parseISO(arama.giris);
   var gOut = parseISO(arama.cikis);
-  var gece = (gIn && gOut && gOut > gIn) ? Math.round((gOut - gIn) / 86400000) : 0;
+  var gece = aralik ? aralik.gece : 0;
 
   /* Aramayı bir sonraki adıma (rezervasyon formuna) aynen taşıyan sorgu */
   function aramaQS() {
@@ -208,7 +210,10 @@
         '<a class="book-card__change" href="suitler.html">Başka süitlere göz at</a></p>';
   }
 
-  if (gece && arama.yetiskin + arama.cocuk > suit.kapasite) {
+  var tarihEngeli = aralik ? aralik.rezervasyonEngeli(OTEL.TarihAraligi.bugun()) : '';
+  if (tarihEngeli) {
+    kartiCiz(tarihEngeli);
+  } else if (gece && arama.yetiskin + arama.cocuk > suit.kapasite) {
     kartiCiz('Bu süit en fazla ' + suit.kapasite + ' kişi ağırlar.');
   } else {
     kartiCiz('');
@@ -240,7 +245,7 @@
 
     document.getElementById('similar-grid').innerHTML = benzer.map(function (s) {
       var f = AURUM.indirimliFiyat(s);
-      return '<a class="mini" href="suit-detay.html?suit=' + s.id + tasiyici + '">' +
+      return '<a class="mini" href="suit-detay.html?suit=' + esc(s.id + tasiyici) + '">' +
                '<div class="mini__media"><img src="' + s.gorsel + '" srcset="' + AURUM.gorselSeti(s.gorsel) +
                  '" sizes="(max-width: 700px) 92vw, 440px" alt="' + esc(s.ad) +
                  '" loading="lazy" decoding="async"></div>' +

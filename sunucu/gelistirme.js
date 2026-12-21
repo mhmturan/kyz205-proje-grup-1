@@ -9,6 +9,8 @@ const { baglan } = require('./veritabani.js');
 const KOK = path.join(__dirname, '..');
 const TURLER = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp4': 'video/mp4' };
+/* Yayındaki güvenlik başlıkları yerelde de geçerli olsun: sorun varsa burada görülür */
+const GUVENLIK = require('../vercel.json').headers.find((h) => h.source === '/(.*)').headers;
 const API = Object.fromEntries(fs.readdirSync(path.join(KOK, 'api'))
   .map((d) => ['/api/' + path.basename(d, '.js'), require(path.join(KOK, 'api', d))]));
 
@@ -60,6 +62,7 @@ function dosya(req, res, yol) {
 function sunucuKur() {
   return http.createServer((req, res) => {
     let url, yol;
+    for (const { key, value } of GUVENLIK) res.setHeader(key, value);
     try {
       url = new URL(req.url, 'http://yerel');
       yol = decodeURIComponent(url.pathname);

@@ -4,9 +4,11 @@
   const { GecersizBilgiHatasi } = kok.OTEL;
 
   function zorunlu(deger, etiket, alan) {
-    const temiz = String(deger || '').trim();
+    const temiz = typeof deger === 'string' ? deger.trim() : '';
     if (!temiz) throw new GecersizBilgiHatasi(etiket + ' boş bırakılamaz.', alan);
     if (temiz.length > 200) throw new GecersizBilgiHatasi(etiket + ' çok uzun.', alan);
+    /* PostgreSQL metinde NUL karakteri saklayamaz */
+    if (temiz.includes('\u0000')) throw new GecersizBilgiHatasi(etiket + ' geçersiz karakter içeriyor.', alan);
     return temiz;
   }
 
@@ -29,7 +31,7 @@
     get telefon() { return this.#telefon; }
     tamAd() { return this.#ad + ' ' + this.#soyad; }
 
-    static epostaDuzelt(eposta) { return String(eposta || '').trim().toLowerCase(); }
+    static epostaDuzelt(eposta) { return typeof eposta === 'string' ? eposta.trim().toLowerCase() : ''; }
 
     static epostaDenetle(eposta) {
       const temiz = zorunlu(Misafir.epostaDuzelt(eposta), 'E-posta', 'eposta');

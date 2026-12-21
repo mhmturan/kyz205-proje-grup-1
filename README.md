@@ -238,6 +238,7 @@ kyz205-proje-grup-1/
 ├── sunucu/
 │   ├── veritabani.js             Bağlantı ve tablo kurulumu
 │   ├── postgres-depo.js          PostgresDepo
+│   ├── istek-siniri.js          Saatlik istek sınırı
 │   ├── uc-nokta.js               İstek denetimi ve hata kodları
 │   ├── siniflar.js               Ortak sınıfları sunucuya yükler
 │   └── gelistirme.js             Yerel sunucu
@@ -320,7 +321,7 @@ Toplam                        33.750 ₺
 | Süre | Çevrimiçi en fazla 30 gece |
 | Görüntüleme | Kod ve e-posta birlikte doğru olmalıdır |
 | Kapasite | Yetişkin ve çocukların toplamı süit kapasitesini aşamaz |
-| Tarih | Giriş bugünden önce olamaz |
+| Tarih | Giriş bugünden önce ve 1 yıldan sonra olamaz |
 | İptal | Girişe en az 7 gün kala yapılabilir; iptal edilen tarihler yeniden açılır |
 
 ### Fiyat hesaplama kuralları
@@ -354,9 +355,16 @@ Misafir sayısı ve çocuk yaşları şu an fiyatı etkilemez.
 
 Örnek: `suitler.html?kategori=balayi&sirala=fiyat-artan`
 
+## Güvenlik
+
+- Adres satırından gelen tarihler doğrulanmadan sayfaya yazılmaz (XSS koruması).
+- Güvenlik başlıkları `vercel.json` içindedir (CSP, `X-Frame-Options` vb.); yerel sunucu da aynılarını gönderir. Sayfalara satır içi betik veya dış kaynak eklenirse CSP güncellenmelidir.
+- Aynı adresten saatte en fazla 30 rezervasyon, 30 iptal, 200 sorgulama ve 10 bülten isteği kabul edilir. IP adresi açık olarak saklanmaz.
+- Veritabanı sorguları parametrelidir; rezervasyona yalnızca kod ve e-posta birlikte doğruysa ulaşılır.
+
 ## Testler
 
-26 test, gerçek PostgreSQL davranışıyla (PGlite) çalışır; dış veritabanı gerekmez:
+30 test, gerçek PostgreSQL davranışıyla (PGlite) çalışır; dış veritabanı gerekmez:
 
 ```bash
 npm test
@@ -364,9 +372,9 @@ npm test
 
 | Test dosyası | Test | Kapsam |
 |--------------|-----:|--------|
-| `model.test.js` | 8 | Gece sayısı, tarih çakışması, soyut sınıf, fiyat yuvarlama, misafir doğrulaması |
+| `model.test.js` | 9 | Gece sayısı, rezervasyon sınırları, tarih çakışması, soyut sınıf, fiyat yuvarlama, misafir doğrulaması |
 | `servis.test.js` | 14 | Bellek ve PostgreSQL depolarında tutar, çift ve eşzamanlı rezervasyon, sorgulama, iptal, geçersiz istekler |
-| `api.test.js` | 4 | Uç noktaların tam akışı, hata kodları, bülten, yerel sunucu |
+| `api.test.js` | 7 | Uç noktaların tam akışı, hata kodları, bozuk girdiler, istek sınırı, güvenlik başlıkları, bülten, yerel sunucu |
 
 ## Mevcut Sınırlamalar
 
