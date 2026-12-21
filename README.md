@@ -161,7 +161,7 @@ classDiagram
 | **Vercel Functions (Node.js)** | `api/` altındaki sunucu uç noktaları |
 | **PostgreSQL** | Yayında Neon, yerelde ve testlerde gömülü PGlite |
 | **Node.js test aracı** | `test/` altındaki birim testleri (`node:test`) |
-| **GSAP 3.12.5 + ScrollTrigger** | Giriş ve kaydırma animasyonları (`js/vendor/`) |
+| **GSAP 3.12.5 + ScrollTrigger** | Giriş ve kaydırma animasyonları (`js/kutuphane/`) |
 | **Google Fonts** | Playfair Display (başlıklar), Inter (metinler) |
 | **React + Tailwind CSS** | Yalnızca `react-header/` içindeki bağımsız örnek; site bu klasörü kullanmaz |
 
@@ -216,7 +216,7 @@ kyz205-proje-grup-1/
 │   ├── listing.js                Filtreleme, sıralama ve URL eşitleme
 │   ├── detail.js                 Detay sayfası, fiyat özeti ve galeri
 │   ├── rezervasyon.js            Rezervasyon sayfalarının arayüzü
-│   ├── vendor/                   GSAP kütüphanesi
+│   ├── kutuphane/                GSAP kütüphanesi
 │   └── siniflar/
 │       ├── hatalar.js            Özel hata sınıfları
 │       ├── tarih-araligi.js      TarihAraligi

@@ -2,7 +2,7 @@
    AURUM — main.js
    AŞAMA 2: Hero giriş animasyonu · Sinematik scroll (pin + zoom) · Rezervasyon çubuğu
    --------------------------------------------------------------------------
-   Bağımlılıklar: GSAP 3.12 + ScrollTrigger (js/vendor/)
+   Bağımlılıklar: GSAP 3.12 + ScrollTrigger (js/kutuphane/)
    ========================================================================== */
 
 (function () {
