@@ -12,66 +12,82 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap">
-
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="css/yonetim.css">
 
   <script defer src="js/siniflar/hatalar.js"></script>
   <script defer src="js/siniflar/tarih-araligi.js"></script>
+  <script defer src="js/siniflar/konaklama.js"></script>
   <script defer src="js/siniflar/misafir.js"></script>
   <script defer src="js/siniflar/rezervasyon.js"></script>
+  <script defer src="js/data.js"></script>
   <script defer src="js/yonetim.js"></script>
 </head>
 
 <body>
-  <header class="yon-ust">
-    <div class="container yon-ust__ic">
-      <a href="index.html" aria-label="AURUM — ana sayfa">
+  <main class="giris" id="giris-ekrani" hidden>
+    <form class="giris__kutu" id="giris">
+      <img src="assets/img/logo.png" width="360" height="202" alt="AURUM">
+      <h1>Yönetim paneli</h1>
+      <p class="mesaj" role="status" data-mesaj hidden></p>
+      <label for="sifre">Şifre</label>
+      <input class="alan" type="password" id="sifre" autocomplete="current-password" required>
+      <button class="dugme dugme--ana" type="submit">Giriş yap</button>
+    </form>
+  </main>
+
+  <div class="panel" id="panel" hidden>
+    <aside class="yan">
+      <a class="yan__logo" href="index.html" aria-label="AURUM — siteye dön">
         <img src="assets/img/logo.png" width="360" height="202" alt="AURUM">
       </a>
-      <button class="btn btn--outline btn--sm" type="button" id="cikis" hidden>Çıkış Yap</button>
-    </div>
-  </header>
-
-  <main class="container yon">
-    <h1 class="yon__baslik">Yönetim Paneli</h1>
-    <p class="yon-mesaj" id="mesaj" role="status" hidden></p>
-
-    <form class="yon-giris" id="giris" hidden>
-      <label class="field-label" for="sifre">Yönetici şifresi</label>
-      <input class="field" type="password" id="sifre" autocomplete="current-password" required>
-      <button class="btn btn--gold" type="submit">Giriş Yap</button>
-    </form>
-
-    <div id="panel" hidden>
-      <dl class="yon-ozet" id="ozet"></dl>
-
-      <div class="yon-arac">
-        <div>
-          <label class="field-label" for="ara">Ara</label>
-          <input class="field" type="search" id="ara" placeholder="Kod, misafir, e-posta veya süit">
-        </div>
-        <div>
-          <label class="field-label" for="durum">Durum</label>
-          <select class="field" id="durum">
-            <option value="aktif">Yaklaşan ve devam eden</option>
-            <option value="bitti">Tamamlanan</option>
-            <option value="iptal">İptal edilen</option>
-            <option value="">Tümü</option>
-          </select>
-        </div>
+      <nav class="yan__menu" id="menu" aria-label="Rezervasyon listeleri">
+        <button type="button" data-durum="aktif" aria-pressed="true">Yaklaşan ve devam eden <span></span></button>
+        <button type="button" data-durum="bitti" aria-pressed="false">Tamamlanan <span></span></button>
+        <button type="button" data-durum="iptal" aria-pressed="false">İptal edilen <span></span></button>
+        <button type="button" data-durum="" aria-pressed="false">Tüm rezervasyonlar <span></span></button>
+      </nav>
+      <div class="yan__alt">
+        <a href="index.html">Siteyi aç</a>
+        <button type="button" id="cikis">Çıkış yap</button>
       </div>
+    </aside>
 
-      <table class="yon-tablo">
-        <thead>
-          <tr><th>Kod</th><th>Misafir</th><th>Süit</th><th>Tarih</th><th>Tutar</th><th>Durum</th><th><span class="sr-only">İşlem</span></th></tr>
-        </thead>
-        <tbody id="satirlar"></tbody>
-      </table>
-      <p id="bos" hidden>Bu koşullara uyan rezervasyon yok.</p>
-    </div>
-  </main>
+    <main class="icerik">
+      <header class="ust">
+        <div>
+          <h1>Rezervasyonlar</h1>
+          <p id="bugun"></p>
+        </div>
+        <button class="dugme" type="button" id="yenile">Yenile</button>
+      </header>
+
+      <p class="mesaj" role="status" data-mesaj hidden></p>
+
+      <dl class="ozet" id="ozet"></dl>
+
+      <section class="kutu" aria-labelledby="doluluk-baslik">
+        <div class="kutu__ust">
+          <h2 id="doluluk-baslik">Doluluk, önümüzdeki 14 gece</h2>
+          <p id="doluluk-ozet"></p>
+        </div>
+        <ol class="doluluk" id="doluluk"></ol>
+      </section>
+
+      <section class="kutu" aria-labelledby="liste-baslik">
+        <div class="kutu__ust">
+          <h2 id="liste-baslik"></h2>
+          <input class="alan" type="search" id="ara" aria-label="Rezervasyon ara" placeholder="Kod, misafir, e-posta veya süit ara">
+        </div>
+        <table class="tablo">
+          <thead>
+            <tr><th>Kod</th><th>Misafir</th><th>Süit</th><th>Tarih</th><th class="sayi">Tutar</th><th>Durum</th><th><span class="gizli">İşlem</span></th></tr>
+          </thead>
+          <tbody id="satirlar"></tbody>
+        </table>
+        <p class="bos" id="bos" hidden>Bu listede rezervasyon yok.</p>
+      </section>
+    </main>
+  </div>
 </body>
 </html>

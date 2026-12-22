@@ -170,7 +170,7 @@ classDiagram
 | **PostgreSQL** | Yayında Neon, yerelde ve testlerde gömülü PGlite |
 | **Node.js test aracı** | `test/` altındaki birim testleri (`node:test`) |
 | **GSAP 3.12.5 + ScrollTrigger** | Giriş ve kaydırma animasyonları (`js/kutuphane/`) |
-| **Google Fonts** | Playfair Display (başlıklar), Inter (metinler) |
+| **Google Fonts** | Playfair Display (başlıklar), Inter (metinler), IBM Plex Sans (yönetim paneli) |
 | **React + Tailwind CSS** | Yalnızca `react-header/` içindeki bağımsız örnek; site bu klasörü kullanmaz |
 
 ## Sistem Yapısı
@@ -336,6 +336,7 @@ Vercel'de **Settings → Environment Variables** bölümünde en az 8 karakterli
 yeniden yayınlayın; tanımlanınca varsayılan şifre geçersiz olur.
 
 - Aktif rezervasyon, şu an konaklayan, 7 gün içinde giriş ve aktif rezervasyon tutarı özeti
+- Önümüzdeki 14 gecenin doluluk grafiği
 - Kod, misafir, e-posta veya süite göre arama; duruma göre filtreleme
 - İptal: 7 gün kuralı uygulanmaz, ancak tamamlanmış konaklama iptal edilemez
 
