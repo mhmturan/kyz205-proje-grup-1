@@ -83,9 +83,10 @@ test('Yönetim: şifresiz ve sahte oturumla erişilemez', async () => {
     body: govde && JSON.stringify(govde) });
 
   delete process.env.YONETICI_SIFRESI;
-  assert.equal((await gonder('yonetim-giris', { sifre: '' })).kod, 401);          /* Şifre yoksa panel kapalı */
+  assert.equal((await gonder('yonetim-giris', { sifre: 'admin123' })).kod, 200);  /* Varsayılan şifre */
   assert.equal((await iste('yonetim-liste')).status, 401);
   process.env.YONETICI_SIFRESI = 'deneme-sifresi';
+  assert.equal((await gonder('yonetim-giris', { sifre: 'admin123' })).kod, 401);  /* Değişken varsa geçmez */
   assert.equal((await iste('yonetim-liste')).status, 401);
   assert.equal((await iste('yonetim-iptal', null, { kod: 'AUR-YYYYYYYY' })).status, 401);
   for (const sifre of ['yanlis', '', null, { x: 1 }]) assert.equal((await gonder('yonetim-giris', { sifre })).kod, 401);

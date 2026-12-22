@@ -1,17 +1,20 @@
 /* Yönetim paneli oturumu: tek şifre (YONETICI_SIFRESI) ve imzalı çerez.
-   Şifre depoda durmaz; değiştirilince açık oturumlar da geçersiz olur. */
+   Değişken tanımlı değilse VARSAYILAN_SIFRE geçerlidir. Bu şifre herkese açık depoda
+   göründüğü için gerçek misafir bilgisi girilecekse YONETICI_SIFRESI tanımlanmalıdır.
+   Şifre değişince açık oturumlar da geçersiz olur. */
 const { createHmac, createHash, timingSafeEqual } = require('node:crypto');
 const { OTEL } = require('./siniflar.js');
 
 const CEREZ = 'aurum_yonetici';
 const SURE_SN = 8 * 3600;
+const VARSAYILAN_SIFRE = 'admin123';
 const EN_KISA_SIFRE = 8;
 
 function sifre() {
-  const s = process.env.YONETICI_SIFRESI || '';
+  const s = process.env.YONETICI_SIFRESI || VARSAYILAN_SIFRE;
   if (s.length < EN_KISA_SIFRE) {
-    throw new OTEL.YetkiHatasi('Yönetim paneli kapalı: sunucuda en az ' + EN_KISA_SIFRE +
-      ' karakterlik YONETICI_SIFRESI tanımlanmalı.');
+    throw new OTEL.YetkiHatasi('Yönetim paneli kapalı: YONETICI_SIFRESI en az ' + EN_KISA_SIFRE +
+      ' karakter olmalı.');
   }
   return s;
 }

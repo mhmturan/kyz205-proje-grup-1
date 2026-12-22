@@ -291,8 +291,7 @@ rezervasyon için sunucu gerekir.
 
 1. Vercel'de **Add New → Project** ile bu GitHub reposunu içe aktarın ve **Deploy** deyin. Ayarları değiştirmek gerekmez.
 2. Projenin **Storage** sekmesinden **Neon (Postgres)** veritabanı oluşturup projeye bağlayın; bölge olarak **Frankfurt** seçin. `DATABASE_URL` değişkeni kendiliğinden eklenir.
-3. **Settings → Environment Variables** bölümünde `YONETICI_SIFRESI` adıyla en az 8 karakterlik bir şifre tanımlayın. Tanımlanmazsa yönetim paneli kapalı kalır.
-4. **Deployments** sekmesinden son sürümü **Redeploy** edin.
+3. **Deployments** sekmesinden son sürümü **Redeploy** edin.
 
 Tablolar ilk istekte kendiliğinden oluşturulur.
 
@@ -330,8 +329,11 @@ Toplam                        33.750 ₺
 
 ### Yönetim paneli
 
-`/yonetim.html` adresinden şifreyle açılır; sitede bağlantısı yoktur. Yerelde şifre `yerel-yonetici`dir
-ve sunucu açılırken terminale yazılır; yayında `YONETICI_SIFRESI` değişkeni kullanılır.
+`/yonetim.html` adresinden şifreyle açılır; sitede bağlantısı yoktur. Varsayılan şifre `admin123`tür.
+
+Bu şifre herkese açık depoda göründüğü için yalnızca tanıtım amaçlıdır. Gerçek misafir bilgisi girilecekse
+Vercel'de **Settings → Environment Variables** bölümünde en az 8 karakterlik `YONETICI_SIFRESI` tanımlayıp
+yeniden yayınlayın; tanımlanınca varsayılan şifre geçersiz olur.
 
 - Aktif rezervasyon, şu an konaklayan, 7 gün içinde giriş ve aktif rezervasyon tutarı özeti
 - Kod, misafir, e-posta veya süite göre arama; duruma göre filtreleme
@@ -385,7 +387,7 @@ Misafir sayısı ve çocuk yaşları şu an fiyatı etkilemez.
 - Adres satırından gelen tarihler doğrulanmadan sayfaya yazılmaz (XSS koruması).
 - Güvenlik başlıkları `vercel.json` içindedir (CSP, `X-Frame-Options` vb.); yerel sunucu da aynılarını gönderir. Sayfalara satır içi betik veya dış kaynak eklenirse CSP güncellenmelidir.
 - Aynı adresten saatte en fazla 30 rezervasyon, 30 iptal, 200 sorgulama, 10 bülten ve 10 yönetim girişi isteği kabul edilir. IP adresi açık olarak saklanmaz.
-- Yönetim paneli oturumu imzalı, `HttpOnly` ve `SameSite=Strict` çerezdedir; 8 saat sonra veya şifre değişince sona erer. Şifre depoda tutulmaz.
+- Yönetim paneli oturumu imzalı, `HttpOnly` ve `SameSite=Strict` çerezdedir; 8 saat sonra veya şifre değişince sona erer.
 - Veritabanı sorguları parametrelidir; rezervasyona yalnızca kod ve e-posta birlikte doğruysa ulaşılır.
 
 ## Testler

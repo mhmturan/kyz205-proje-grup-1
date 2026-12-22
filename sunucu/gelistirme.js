@@ -76,11 +76,6 @@ function sunucuKur() {
 if (require.main === module) {
   (async () => {
     if (!process.env.DATABASE_URL) await gomuluVeritabani(path.join(KOK, '.pglite'));
-    /* Yalnızca bu bilgisayardan erişilir; yayındaki şifre Vercel'de tanımlanır */
-    if (!process.env.YONETICI_SIFRESI) {
-      process.env.YONETICI_SIFRESI = 'yerel-yonetici';
-      console.log('Yönetim paneli: /yonetim.html (yerel şifre: yerel-yonetici)');
-    }
     const port = +process.env.PORT || 3000;
     sunucuKur().listen(port, '127.0.0.1', () => console.log('AURUM çalışıyor: http://localhost:' + port));
   })();
