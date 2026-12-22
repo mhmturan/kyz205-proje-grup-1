@@ -190,6 +190,17 @@
   flex: none;
 }
 
+.header__hesap {
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--line-gold);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-caption);
+  white-space: nowrap;
+  color: var(--gold-300);
+  transition: border-color var(--dur-fast) var(--ease-soft);
+}
+.header__hesap:hover { border-color: var(--gold-300); }
+
 .header__phone {
   display: inline-flex;
   align-items: center;
@@ -330,6 +341,11 @@
 @media (min-width: 1081px) and (max-width: 1420px) {
   .header__phone { display: none; }
   .nav__link { letter-spacing: 0.14em; }
+}
+
+@media (min-width: 1081px) and (max-width: 1200px) {
+  .header__hesap { padding: 0.45rem 0.65rem; }
+  .nav__link { letter-spacing: 0.06em; }
 }
 
 @media (max-width: 480px) {

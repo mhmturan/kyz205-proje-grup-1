@@ -18,7 +18,7 @@
 
     async doluIdler(giris, cikis) { return this.#depo.doluIdler(new TarihAraligi(giris, cikis)); }
 
-    async olustur({ konaklamaId, giris, cikis, yetiskin, cocukYaslari = [], misafir }) {
+    async olustur({ konaklamaId, giris, cikis, yetiskin, cocukYaslari = [], misafir }, uyeEposta = null) {
       const konaklama = this.#katalog.get(konaklamaId);
       if (!konaklama) throw new BulunamadiHatasi('Seçilen süit bulunamadı.');
 
@@ -36,7 +36,7 @@
         throw new GecersizBilgiHatasi(konaklama.ad + ' en fazla ' + konaklama.kapasite +
           ' kişi ağırlar.', 'yetiskin');
       }
-      await this.#depo.ekle(yeni);
+      await this.#depo.ekle(yeni, uyeEposta);
       return yeni;
     }
 
@@ -57,6 +57,8 @@
       await this.#depo.iptalKaydet(r.kod);
       return r;
     }
+
+    async uyeninkiler(eposta) { return this.#depo.uyeninkiler(eposta); }
 
     /* Yönetim paneli: yetki denetimi uç noktada yapılır (sunucu/yonetici.js) */
     async tumu() { return this.#depo.tumu(); }

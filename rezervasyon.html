@@ -30,6 +30,7 @@
   <script defer src="js/kutuphane/gsap.min.js"></script>
   <script defer src="js/kutuphane/ScrollTrigger.min.js"></script>
   <script defer src="js/main.js"></script>
+  <script defer src="js/hesap.js"></script>
 
   <!-- Süit kataloğu (ortak veri) → rezervasyon arayüzü -->
   <script defer src="js/siniflar/hatalar.js"></script>
@@ -88,6 +89,7 @@
       </nav>
 
       <div class="header__actions">
+        <a class="header__hesap" href="giris.html" data-hesap>Giriş Yap</a>
         <a class="header__phone" href="tel:+902125550100">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -138,6 +140,7 @@
 
       <li class="mobile-menu__item"><a class="mobile-menu__link" href="index.html#experiences">Sıkça Sorulan Sorular</a></li>
       <li class="mobile-menu__item"><a class="mobile-menu__link" href="rezervasyonlarim.html">Rezervasyonlarım</a></li>
+      <li class="mobile-menu__item"><a class="mobile-menu__link" href="giris.html" data-hesap>Giriş Yap</a></li>
       <li class="mobile-menu__item"><a class="mobile-menu__link" href="index.html#footer">İletişim</a></li>
     </ul>
 
@@ -203,6 +206,7 @@
           </div>
           <div class="rez-form__grid" id="rez-yaslar"></div>
           <button class="btn btn--gold" type="submit">Rezervasyonu Onayla</button>
+          <p class="rez-form__note">Üyelik zorunlu değildir. <a class="book-card__change" href="giris.html">Giriş yaparsanız</a> rezervasyon hesabınızda görünür.</p>
           <p class="rez-form__note">Onay e-postası gönderilmez; rezervasyon kodunuz bir sonraki sayfada gösterilir.</p>
         </form>
 

@@ -29,6 +29,7 @@ kayıtlar PostgreSQL veritabanında saklanır. Site Vercel üzerinde çalışaca
 - Rezervasyonlarım sayfası: kod ve e-posta ile her cihazdan görüntüleme, girişten 7 gün öncesine kadar iptal
 - Seçilen tarihlerde dolu olan süitlerin listede işaretlenmesi
 - Bülten kaydı
+- İsteğe bağlı üyelik: kayıt, giriş, form bilgilerinin hazır gelmesi ve rezervasyonların hesapta toplanması
 - Şifreli yönetim paneli: rezervasyonları listeleme, arama, özet bilgiler ve iptal
 - Süit detay sayfası: fotoğraf galerisi, tam ekran görüntüleme, koşullar ve benzer süitler
 - Filtre ve arama bilgilerinin adres satırında tutulması: sonuç bağlantısı paylaşılabilir, geri/ileri tuşları çalışır
@@ -107,6 +108,7 @@ classDiagram
         <<abstract>>
         +ekle(rezervasyon)* void
         +bul(kod)* Rezervasyon
+        +uyeninkiler(eposta)* Rezervasyon[]
         +tumu()* Rezervasyon[]
         +iptalKaydet(kod)* void
         +doluIdler(aralik)* string[]
@@ -124,6 +126,7 @@ classDiagram
         +olustur(istek) Rezervasyon
         +sorgula(kod, eposta) Rezervasyon
         +iptalEt(kod, eposta) Rezervasyon
+        +uyeninkiler(eposta) Rezervasyon[]
         +tumu() Rezervasyon[]
         +yoneticiIptalEt(kod) Rezervasyon
     }
@@ -163,7 +166,7 @@ classDiagram
 
 | Teknoloji | Nerede |
 |-----------|--------|
-| **HTML5** | `index.html`, `suitler.html`, `suit-detay.html`, `rezervasyon.html`, `rezervasyonlarim.html`, `yonetim.html` |
+| **HTML5** | `index.html`, `suitler.html`, `suit-detay.html`, `rezervasyon.html`, `rezervasyonlarim.html`, `giris.html`, `yonetim.html` |
 | **CSS3** | `css/` altında ortak stiller ve bölüm modülleri; renk ve ölçüler `style.css` içindeki CSS değişkenlerinde |
 | **JavaScript** | `js/` altında, framework kullanılmadan |
 | **Vercel Functions (Node.js)** | `api/` altındaki sunucu uç noktaları |
@@ -202,6 +205,7 @@ kyz205-proje-grup-1/
 ├── suit-detay.html               Süit detayı ve fiyat özeti
 ├── rezervasyon.html              Misafir bilgi formu
 ├── rezervasyonlarim.html         Rezervasyon listesi ve iptal
+├── giris.html                    Üye girişi, kayıt ve hesap
 ├── yonetim.html                  Yönetim paneli
 ├── package.json                  Bağımlılıklar ve komutlar
 ├── vercel.json                   Vercel ayarları
@@ -228,6 +232,7 @@ kyz205-proje-grup-1/
 │   ├── listing.js                Filtreleme, sıralama ve URL eşitleme
 │   ├── detail.js                 Detay sayfası, fiyat özeti ve galeri
 │   ├── rezervasyon.js            Rezervasyon sayfalarının arayüzü
+│   ├── hesap.js                  Üyelik sayfası ve menüdeki hesap bağlantısı
 │   ├── yonetim.js                Yönetim panelinin arayüzü
 │   ├── yilbasi.js                Kar efekti, süsler ve geri sayım
 │   ├── kutuphane/                GSAP kütüphanesi
@@ -245,6 +250,8 @@ kyz205-proje-grup-1/
 │   ├── rezervasyon-olustur.js    POST: yeni rezervasyon
 │   ├── rezervasyon-sorgula.js    POST: kod ve e-posta ile sorgulama
 │   ├── rezervasyon-iptal.js      POST: iptal
+│   ├── uye.js                    POST: kayıt, giriş, çıkış
+│   ├── hesabim.js                GET: üyenin bilgileri ve rezervasyonları
 │   ├── yonetim-giris.js, yonetim-cikis.js  POST: panel oturumu
 │   ├── yonetim-liste.js          GET: tüm rezervasyonlar (oturum gerekir)
 │   ├── yonetim-iptal.js          POST: otel tarafından iptal (oturum gerekir)
@@ -252,6 +259,7 @@ kyz205-proje-grup-1/
 ├── sunucu/
 │   ├── veritabani.js             Bağlantı ve tablo kurulumu
 │   ├── postgres-depo.js          PostgresDepo
+│   ├── uyelik.js                 Üye kaydı ve oturumu
 │   ├── yonetici.js               Yönetim paneli oturumu
 │   ├── istek-siniri.js          Saatlik istek sınırı
 │   ├── uc-nokta.js               İstek denetimi ve hata kodları
@@ -387,13 +395,15 @@ Misafir sayısı ve çocuk yaşları şu an fiyatı etkilemez.
 
 - Adres satırından gelen tarihler doğrulanmadan sayfaya yazılmaz (XSS koruması).
 - Güvenlik başlıkları `vercel.json` içindedir (CSP, `X-Frame-Options` vb.); yerel sunucu da aynılarını gönderir. Sayfalara satır içi betik veya dış kaynak eklenirse CSP güncellenmelidir.
-- Aynı adresten saatte en fazla 30 rezervasyon, 30 iptal, 200 sorgulama, 10 bülten ve 10 yönetim girişi isteği kabul edilir. IP adresi açık olarak saklanmaz.
+- Aynı adresten saatte en fazla 30 rezervasyon, 30 iptal, 200 sorgulama, 10 bülten, 30 üyelik ve 10 yönetim girişi isteği kabul edilir. IP adresi açık olarak saklanmaz.
+- Üye şifreleri tuzlanmış `scrypt` özetiyle saklanır. Oturum 30 gün süren `HttpOnly` çerezdedir; veritabanında yalnızca anahtarın özeti durur.
+- Rezervasyon hesaba e-postayla değil oturumla bağlanır: başkasının e-postasıyla üye olan onun kayıtlarını göremez.
 - Yönetim paneli oturumu imzalı, `HttpOnly` ve `SameSite=Strict` çerezdedir; 8 saat sonra veya şifre değişince sona erer.
 - Veritabanı sorguları parametrelidir; rezervasyona yalnızca kod ve e-posta birlikte doğruysa ulaşılır.
 
 ## Testler
 
-33 test, gerçek PostgreSQL davranışıyla (PGlite) çalışır; dış veritabanı gerekmez:
+34 test, gerçek PostgreSQL davranışıyla (PGlite) çalışır; dış veritabanı gerekmez:
 
 ```bash
 npm test
@@ -403,12 +413,12 @@ npm test
 |--------------|-----:|--------|
 | `model.test.js` | 9 | Gece sayısı, rezervasyon sınırları, tarih çakışması, soyut sınıf, fiyat yuvarlama, misafir doğrulaması |
 | `servis.test.js` | 16 | Bellek ve PostgreSQL depolarında tutar, çift ve eşzamanlı rezervasyon, sorgulama, iptal, yönetici işlemleri, geçersiz istekler |
-| `api.test.js` | 8 | Uç noktaların tam akışı, hata kodları, bozuk girdiler, istek sınırı, güvenlik başlıkları, yönetim oturumu, bülten, yerel sunucu |
+| `api.test.js` | 9 | Uç noktaların tam akışı, hata kodları, bozuk girdiler, istek sınırı, güvenlik başlıkları, yönetim oturumu, üyelik, bülten, yerel sunucu |
 
 ## Mevcut Sınırlamalar
 
 - Çevrimiçi ödeme ve onay e-postası yoktur.
-- Kullanıcı girişi yoktur; rezervasyona kod ve e-posta ile ulaşılır.
+- Üyelikte e-posta doğrulaması ve şifre sıfırlama yoktur (e-posta gönderilmediği için).
 - Yönetim paneli tek şifreyle çalışır; süit ve fiyat düzenleme yoktur.
 - Süitler, fiyatlar ve değerlendirme puanları `js/data.js` içindeki örnek verilerdir.
 - Bülten adresleri kaydedilir, ancak bülten gönderimi yoktur.

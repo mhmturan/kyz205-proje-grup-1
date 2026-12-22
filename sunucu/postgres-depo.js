@@ -18,16 +18,16 @@ class PostgresDepo extends OTEL.RezervasyonDeposu {
   #sorgu;
   constructor(sorgu) { super(); this.#sorgu = sorgu; }
 
-  async ekle(r) {
+  async ekle(r, uyeEposta = null) {
     const k = r.toJSON();
     try {
       await this.#sorgu(
         `INSERT INTO rezervasyonlar (kod, konaklama_id, konaklama_adi, liste_fiyati, gecelik_fiyat,
-           ad, soyad, eposta, telefon, giris, cikis, yetiskin, cocuk_yaslari)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13::jsonb)`,
+           ad, soyad, eposta, telefon, giris, cikis, yetiskin, cocuk_yaslari, uye_eposta)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13::jsonb, $14)`,
         [k.kod, k.konaklamaId, k.konaklamaAdi, k.listeFiyati, k.gecelikFiyat,
          k.misafir.ad, k.misafir.soyad, k.misafir.eposta, k.misafir.telefon,
-         k.giris, k.cikis, k.yetiskin, JSON.stringify(k.cocukYaslari)]);
+         k.giris, k.cikis, k.yetiskin, JSON.stringify(k.cocukYaslari), uyeEposta]);
     } catch (e) {
       if (e.code === '23P01') {                /* exclusion_violation */
         throw new OTEL.MusaitDegilHatasi(k.konaklamaAdi + ' bu tarihlerde dolu.');
@@ -39,6 +39,10 @@ class PostgresDepo extends OTEL.RezervasyonDeposu {
   async bul(kod) {
     const [s] = await this.#sorgu(SECIM + ' WHERE kod = $1', [kod]);
     return s ? satirdan(s) : null;
+  }
+
+  async uyeninkiler(eposta) {
+    return (await this.#sorgu(SECIM + ' WHERE uye_eposta = $1 ORDER BY giris', [eposta])).map(satirdan);
   }
 
   async tumu() { return (await this.#sorgu(SECIM + ' ORDER BY giris, olusturma', [])).map(satirdan); }

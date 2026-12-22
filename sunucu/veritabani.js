@@ -27,12 +27,28 @@ const SEMA = [
      CONSTRAINT cakisma_yok EXCLUDE USING gist
        (konaklama_id WITH =, daterange(giris, cikis) WITH &&) WHERE (durum = 'onayli')
    )`,
+  /* Üye oturumuyla yapılan rezervasyonlar; üyeliksizlerde boştur */
+  'ALTER TABLE rezervasyonlar ADD COLUMN IF NOT EXISTS uye_eposta text',
   /* Saatlik istek sayacı (sunucu/istek-siniri.js) */
   `CREATE TABLE IF NOT EXISTS istek_sayaci (
      anahtar text NOT NULL,
      saat integer NOT NULL,
      adet integer NOT NULL,
      PRIMARY KEY (anahtar, saat)
+   )`,
+  `CREATE TABLE IF NOT EXISTS uyeler (
+     eposta text PRIMARY KEY,
+     ad text NOT NULL,
+     soyad text NOT NULL,
+     telefon text NOT NULL,
+     tuz text NOT NULL,
+     sifre text NOT NULL,
+     olusturma timestamptz NOT NULL DEFAULT now()
+   )`,
+  `CREATE TABLE IF NOT EXISTS oturumlar (
+     ozet text PRIMARY KEY,
+     eposta text NOT NULL REFERENCES uyeler ON DELETE CASCADE,
+     bitis timestamptz NOT NULL
    )`
 ];
 
@@ -51,7 +67,7 @@ async function kur() {
   }
   /* Şemaya en son eklenen tabloya bakılır ki eski veritabanları da tamamlansın */
   const varMi = async () =>
-    (await calistir("SELECT to_regclass('istek_sayaci') IS NOT NULL AS v", []))[0].v;
+    (await calistir("SELECT to_regclass('oturumlar') IS NOT NULL AS v", []))[0].v;
   if (await varMi()) return;
   try {
     for (const komut of SEMA) await calistir(komut, []);

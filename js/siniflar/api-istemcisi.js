@@ -12,6 +12,13 @@
     async sorgula(kod, eposta) { return Rezervasyon.jsondan(await this.#istek('rezervasyon-sorgula', { kod, eposta })); }
     async iptalEt(kod, eposta) { return Rezervasyon.jsondan(await this.#istek('rezervasyon-iptal', { kod, eposta })); }
 
+    /* islem: 'kayit', 'giris' veya 'cikis' */
+    async uye(islem, bilgi) { return (await this.#istek('uye', { ...bilgi, islem })).uye; }
+    async hesabim() {
+      const h = await this.#istek('hesabim');
+      return { uye: h.uye, rezervasyonlar: h.rezervasyonlar.map((r) => Rezervasyon.jsondan(r)) };
+    }
+
     /* Sunucudaki hata, arayüzün tanıdığı hata sınıfına geri çevrilir */
     async #istek(yol, govde) {
       let yanit, veri;

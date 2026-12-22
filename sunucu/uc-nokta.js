@@ -29,7 +29,7 @@ function ucNokta(yontem, isle, { basariKodu = 200, sinir = null, yonetici = fals
         res.setHeader('Retry-After', '3600');
         return res.status(429).json({ hata: 'Çok fazla istek gönderdiniz. Lütfen daha sonra tekrar deneyin.' });
       }
-      return res.status(basariKodu).json(await isle(girdi, servis, res));
+      return res.status(basariKodu).json(await isle(girdi, servis, res, req));
     } catch (e) {
       if (e instanceof OTEL.RezervasyonHatasi) {
         const kod = e instanceof OTEL.GecersizBilgiHatasi ? 400

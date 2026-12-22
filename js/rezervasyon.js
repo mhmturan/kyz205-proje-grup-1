@@ -102,6 +102,13 @@
     }
     document.getElementById('rez-yaslar').innerHTML = html;
 
+    /* Üye girişi varsa boş alanlar hesaptan dolar; hata olursa form elle doldurulur */
+    api.hesabim().then(function (h) {
+      Object.keys(h.uye || {}).forEach(function (ad) {
+        if (!form.elements[ad].value) form.elements[ad].value = h.uye[ad];
+      });
+    }).catch(function (hata) { console.error(hata); });
+
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
       uyari.hidden = true;
@@ -215,7 +222,14 @@
     }
 
     var sakli = kodlariOku();
-    document.getElementById('rez-bos').hidden = sakli.length > 0;
+    var bos = document.getElementById('rez-bos');
+    api.hesabim().then(function (h) {
+      h.rezervasyonlar.forEach(ekle);
+      bos.hidden = kayitlar.length > 0 || sakli.length > 0;
+    }).catch(function (hata) {
+      bos.hidden = sakli.length > 0;
+      bildir(hataMetni(hata));
+    });
     Promise.allSettled(sakli.map(function (k) { return api.sorgula(k.kod, k.eposta); }))
       .then(function (sonuclar) {
         var hata = null;

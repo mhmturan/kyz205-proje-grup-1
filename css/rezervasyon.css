@@ -48,3 +48,8 @@
   .rez-form .btn { width: 100%; }
   .rez-kart__yan { justify-items: start; text-align: left; }
 }
+
+/* Üyelik (giris.html) */
+#hesap [hidden] { display: none; }
+.hesap-sekme { display: flex; gap: var(--space-xs); margin-bottom: var(--space-md); }
+.hesap-sekme [aria-pressed='true'] { background-color: var(--gold-500); color: var(--text-on-gold); }

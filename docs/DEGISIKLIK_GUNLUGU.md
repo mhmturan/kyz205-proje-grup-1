@@ -6,6 +6,12 @@ için oluşturulmuştur.
 
 ## Değişiklik Günlüğü (Changelog)
 
+### 2026-12-22 — Üyelik
+
+- `giris.html`: üye olma, giriş, çıkış; üst menüde hesap bağlantısı.
+- Oturum açıkken yapılan rezervasyonlar hesapta görünür, form bilgileri hazır gelir.
+- 1 yeni test eklendi (toplam 34).
+
 ### 2026-12-22 — Yönetim Paneli
 
 - `yonetim.html`: şifreyle giriş, rezervasyon özeti, arama, durum filtresi ve iptal.
@@ -45,7 +51,7 @@ Teslim ve sunum öncesinde aşağıdaki adımların tarayıcıda doğrulanması 
 - [ ] `rezervasyon.html`: Eksik/hatalı bilgi doğrulaması ve yeni rezervasyon kodu üretimi
 - [ ] `rezervasyonlarim.html`: Kod + e-posta ile sorgulama ve 7 gün kuralına göre iptal
 - [ ] `yonetim.html`: Hatalı ve doğru şifreyle giriş, arama, iptal ve çıkış
-- [ ] `npm test`: 33 otomatik testin gömülü PGlite üzerinde hatasız geçtiğinin doğrulanması
+- [ ] `npm test`: 34 otomatik testin gömülü PGlite üzerinde hatasız geçtiğinin doğrulanması
 
 ## Rapor (Word) İçin Toplanacak Ekran Görüntüleri
 
@@ -54,5 +60,5 @@ Teslim ve sunum öncesinde aşağıdaki adımların tarayıcıda doğrulanması 
 - [ ] Süit detay ve fiyat özeti (`suit-detay.html`)
 - [ ] Rezervasyon formu ve onay ekranı (`rezervasyon.html`)
 - [ ] Rezervasyonlarım sorgulama ekranı (`rezervasyonlarim.html`)
-- [ ] Terminal `npm test` çıktısı (33/33 test)
+- [ ] Terminal `npm test` çıktısı (34/34 test)
 - [ ] GitHub commit geçmişi ve UML sınıf diyagramı

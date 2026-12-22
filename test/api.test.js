@@ -66,7 +66,7 @@ test('API: aynı adresten saatlik sınır aşılınca 429 döner', async () => {
 });
 
 test('Güvenlik başlıkları gönderilir, sayfalardaki satır içi betikler CSP ile uyumludur', async () => {
-  for (const sayfa of ['index', 'suitler', 'suit-detay', 'rezervasyon', 'rezervasyonlarim', 'yonetim']) {
+  for (const sayfa of ['index', 'suitler', 'suit-detay', 'rezervasyon', 'rezervasyonlarim', 'yonetim', 'giris']) {
     const y = await fetch(kok + '/' + sayfa + '.html');
     const csp = y.headers.get('content-security-policy');
     assert.equal(y.headers.get('x-content-type-options'), 'nosniff');
@@ -109,6 +109,45 @@ test('Yönetim: şifresiz ve sahte oturumla erişilemez', async () => {
 
   process.env.YONETICI_SIFRESI = 'yeni-uzun-sifre';                                /* Eski oturum düşer */
   assert.equal((await iste('yonetim-liste', cerez)).status, 401);
+});
+
+test('Üyelik: kayıt, giriş, çıkış ve hesaba bağlı rezervasyon', async () => {
+  const iste = (yol, cerez, govde) => fetch(kok + '/api/' + yol, { method: govde ? 'POST' : 'GET',
+    headers: { 'Content-Type': 'application/json', ...(cerez && { Cookie: cerez }) }, body: govde && JSON.stringify(govde) });
+  const cerezi = (y) => y.headers.get('set-cookie').split(';')[0];
+  const hesap = async (cerez) => (await iste('hesabim', cerez)).json();
+  const kisi = { ad: 'Ece', soyad: 'Ak', eposta: 'Ece@example.com', telefon: '0555 000 00 00', sifre: 'gizli-sifre' };
+
+  assert.equal((await gonder('uye', { islem: 'kayit', ...kisi, sifre: 'kisa' })).veri.alan, 'sifre');
+  assert.equal((await gonder('uye', { islem: 'kayit', ...kisi, telefon: 'x' })).veri.alan, 'telefon');
+  assert.equal((await gonder('uye', { islem: 'yok' })).kod, 400);
+  const yeni = await iste('uye', null, { islem: 'kayit', ...kisi });
+  assert.equal(yeni.status, 200);
+  assert.match(yeni.headers.get('set-cookie'), /HttpOnly; SameSite=Strict/);
+  assert.equal((await gonder('uye', { islem: 'kayit', ...kisi })).kod, 409);          /* Aynı e-posta */
+
+  /* Şifre ve oturum anahtarı veritabanında açık durmaz */
+  const kayitli = JSON.stringify([await sorgu('SELECT * FROM uyeler'), await sorgu('SELECT * FROM oturumlar')]);
+  assert.ok(!kayitli.includes(kisi.sifre) && !kayitli.includes(cerezi(yeni).split('=')[1]));
+
+  for (const b of [{ sifre: 'yanlis-sifre' }, { eposta: 'yok@example.com' }, { sifre: null }, { eposta: 'a\u0000' }]) {
+    const y = await gonder('uye', { islem: 'giris', ...kisi, ...b });
+    assert.deepEqual([y.kod, y.veri.hata], [401, 'E-posta veya şifre hatalı.']);
+  }
+  const giris = await iste('uye', null, { islem: 'giris', eposta: ' ECE@example.com', sifre: kisi.sifre });
+  const cerez = cerezi(giris);
+  assert.equal((await hesap(cerez)).uye.eposta, 'ece@example.com');
+  assert.deepEqual(await hesap('aurum_uye=' + 'a'.repeat(64)), { uye: null, rezervasyonlar: [] });
+
+  /* Üyeliksiz yapılan kayıt, e-posta aynı olsa da hesapta görünmez */
+  const misafir = { ...istek.misafir, eposta: 'ece@example.com' };
+  await gonder('rezervasyon-olustur', { ...istek, misafir, giris: gun(80), cikis: gun(82) });
+  const r = await (await iste('rezervasyon-olustur', cerez, { ...istek, misafir, giris: gun(90), cikis: gun(92) })).json();
+  assert.deepEqual((await hesap(cerez)).rezervasyonlar.map((x) => x.kod), [r.kod]);
+
+  await iste('uye', cerez, { islem: 'cikis' });
+  assert.equal((await hesap(cerez)).uye, null);
+  assert.equal((await hesap(cerezi(yeni))).uye.ad, 'Ece');                             /* Diğer cihaz açık kalır */
 });
 
 test('API: bülten adresi bir kez kaydedilir', async () => {
