@@ -11,6 +11,7 @@
     /* Çakışma varsa MusaitDegilHatasi verir; denetim ve kayıt tek adımdır */
     async ekle(rezervasyon) { throw new Error('ekle() alt sınıfta yazılmalı.'); }
     async bul(kod) { throw new Error('bul() alt sınıfta yazılmalı.'); }
+    async tumu() { throw new Error('tumu() alt sınıfta yazılmalı.'); }
     async iptalKaydet(kod) { throw new Error('iptalKaydet() alt sınıfta yazılmalı.'); }
     async doluIdler(aralik) { throw new Error('doluIdler() alt sınıfta yazılmalı.'); }
   }
@@ -28,6 +29,10 @@
     async bul(kod) {
       const k = this.#kayitlar.get(kod);
       return k ? Rezervasyon.jsondan(k) : null;
+    }
+    async tumu() {
+      return [...this.#kayitlar.values()].map((k) => Rezervasyon.jsondan(k))
+        .sort((a, b) => a.aralik.giris.localeCompare(b.aralik.giris));
     }
     async iptalKaydet(kod) { this.#kayitlar.get(kod).durum = 'iptal'; }
     async doluIdler(aralik) { return [...this.#dolular(aralik)]; }

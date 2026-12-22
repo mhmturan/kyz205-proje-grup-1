@@ -1,6 +1,19 @@
 /* RezervasyonDeposu'nun PostgreSQL sürümü */
 const { OTEL } = require('./siniflar.js');
 
+const SECIM = `SELECT *, to_char(giris, 'YYYY-MM-DD') AS giris_iso, to_char(cikis, 'YYYY-MM-DD') AS cikis_iso
+  FROM rezervasyonlar`;
+
+function satirdan(s) {
+  return OTEL.Rezervasyon.jsondan({
+    kod: s.kod, konaklamaId: s.konaklama_id, konaklamaAdi: s.konaklama_adi,
+    listeFiyati: s.liste_fiyati, gecelikFiyat: s.gecelik_fiyat,
+    misafir: { ad: s.ad, soyad: s.soyad, eposta: s.eposta, telefon: s.telefon },
+    giris: s.giris_iso, cikis: s.cikis_iso, yetiskin: s.yetiskin,
+    cocukYaslari: s.cocuk_yaslari, durum: s.durum
+  });
+}
+
 class PostgresDepo extends OTEL.RezervasyonDeposu {
   #sorgu;
   constructor(sorgu) { super(); this.#sorgu = sorgu; }
@@ -24,17 +37,11 @@ class PostgresDepo extends OTEL.RezervasyonDeposu {
   }
 
   async bul(kod) {
-    const [s] = await this.#sorgu(
-      `SELECT *, to_char(giris, 'YYYY-MM-DD') AS giris_iso, to_char(cikis, 'YYYY-MM-DD') AS cikis_iso
-         FROM rezervasyonlar WHERE kod = $1`, [kod]);
-    return s ? OTEL.Rezervasyon.jsondan({
-      kod: s.kod, konaklamaId: s.konaklama_id, konaklamaAdi: s.konaklama_adi,
-      listeFiyati: s.liste_fiyati, gecelikFiyat: s.gecelik_fiyat,
-      misafir: { ad: s.ad, soyad: s.soyad, eposta: s.eposta, telefon: s.telefon },
-      giris: s.giris_iso, cikis: s.cikis_iso, yetiskin: s.yetiskin,
-      cocukYaslari: s.cocuk_yaslari, durum: s.durum
-    }) : null;
+    const [s] = await this.#sorgu(SECIM + ' WHERE kod = $1', [kod]);
+    return s ? satirdan(s) : null;
   }
+
+  async tumu() { return (await this.#sorgu(SECIM + ' ORDER BY giris, olusturma', [])).map(satirdan); }
 
   async iptalKaydet(kod) {
     await this.#sorgu("UPDATE rezervasyonlar SET durum = 'iptal' WHERE kod = $1", [kod]);

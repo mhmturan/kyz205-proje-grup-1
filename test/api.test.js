@@ -66,7 +66,7 @@ test('API: aynı adresten saatlik sınır aşılınca 429 döner', async () => {
 });
 
 test('Güvenlik başlıkları gönderilir, sayfalardaki satır içi betikler CSP ile uyumludur', async () => {
-  for (const sayfa of ['index', 'suitler', 'suit-detay', 'rezervasyon', 'rezervasyonlarim']) {
+  for (const sayfa of ['index', 'suitler', 'suit-detay', 'rezervasyon', 'rezervasyonlarim', 'yonetim']) {
     const y = await fetch(kok + '/' + sayfa + '.html');
     const csp = y.headers.get('content-security-policy');
     assert.equal(y.headers.get('x-content-type-options'), 'nosniff');
@@ -75,6 +75,39 @@ test('Güvenlik başlıkları gönderilir, sayfalardaki satır içi betikler CSP
       assert.ok(csp.includes("'sha256-" + createHash('sha256').update(kod).digest('base64') + "'"), sayfa);
     }
   }
+});
+
+test('Yönetim: şifresiz ve sahte oturumla erişilemez', async () => {
+  const iste = (yol, cerez, govde) => fetch(kok + '/api/' + yol, { method: govde ? 'POST' : 'GET',
+    headers: { 'Content-Type': 'application/json', ...(cerez && { Cookie: cerez }) },
+    body: govde && JSON.stringify(govde) });
+
+  delete process.env.YONETICI_SIFRESI;
+  assert.equal((await gonder('yonetim-giris', { sifre: '' })).kod, 401);          /* Şifre yoksa panel kapalı */
+  assert.equal((await iste('yonetim-liste')).status, 401);
+  process.env.YONETICI_SIFRESI = 'deneme-sifresi';
+  assert.equal((await iste('yonetim-liste')).status, 401);
+  assert.equal((await iste('yonetim-iptal', null, { kod: 'AUR-YYYYYYYY' })).status, 401);
+  for (const sifre of ['yanlis', '', null, { x: 1 }]) assert.equal((await gonder('yonetim-giris', { sifre })).kod, 401);
+  const ileri = Date.now() + 1e6;
+  assert.equal((await iste('yonetim-liste', 'aurum_yonetici=' + ileri + '.' + 'a'.repeat(64))).status, 401);
+
+  const giris = await iste('yonetim-giris', null, { sifre: 'deneme-sifresi' });
+  assert.equal(giris.status, 200);
+  assert.match(giris.headers.get('set-cookie'), /HttpOnly; SameSite=Strict/);
+  const cerez = giris.headers.get('set-cookie').split(';')[0];
+  /* Bitiş tarihi uzatılırsa imza tutmaz */
+  assert.equal((await iste('yonetim-liste', cerez.replace(/=\d/, '=9'))).status, 401);
+
+  const { kod } = (await gonder('rezervasyon-olustur', { ...istek, giris: gun(3), cikis: gun(5) })).veri;
+  const liste = async () => (await (await iste('yonetim-liste', cerez)).json()).rezervasyonlar;
+  assert.equal((await liste()).find((r) => r.kod === kod).durum, 'onayli');
+  assert.equal((await iste('yonetim-iptal', cerez, { kod })).status, 200);         /* 7 günden az kalsa da */
+  assert.equal((await liste()).find((r) => r.kod === kod).durum, 'iptal');
+  assert.equal((await iste('yonetim-iptal', cerez, { kod: 'AUR-YYYYYYYY' })).status, 404);
+
+  process.env.YONETICI_SIFRESI = 'yeni-uzun-sifre';                                /* Eski oturum düşer */
+  assert.equal((await iste('yonetim-liste', cerez)).status, 401);
 });
 
 test('API: bülten adresi bir kez kaydedilir', async () => {

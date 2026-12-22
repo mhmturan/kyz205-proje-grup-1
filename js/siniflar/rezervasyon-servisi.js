@@ -58,6 +58,17 @@
       return r;
     }
 
+    /* Yönetim paneli: yetki denetimi uç noktada yapılır (sunucu/yonetici.js) */
+    async tumu() { return this.#depo.tumu(); }
+
+    async yoneticiIptalEt(kod) {
+      const r = typeof kod === 'string' && KOD_DESENI.test(kod) ? await this.#depo.bul(kod) : null;
+      if (!r) throw new BulunamadiHatasi('Rezervasyon bulunamadı.');
+      r.yoneticiIptalEt(this.#bugun());
+      await this.#depo.iptalKaydet(r.kod);
+      return r;
+    }
+
     static #kodUret() {
       const bayt = kok.crypto.getRandomValues(new Uint8Array(8));
       return 'AUR-' + Array.from(bayt, (b) => HARFLER[b % 32]).join('');

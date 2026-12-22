@@ -19,8 +19,9 @@
 
   class MusaitDegilHatasi extends RezervasyonHatasi {}
   class BulunamadiHatasi extends RezervasyonHatasi {}
+  class YetkiHatasi extends RezervasyonHatasi {}
 
   Object.assign(kok.OTEL = kok.OTEL || {}, {
-    RezervasyonHatasi, GecersizBilgiHatasi, MusaitDegilHatasi, BulunamadiHatasi
+    RezervasyonHatasi, GecersizBilgiHatasi, MusaitDegilHatasi, BulunamadiHatasi, YetkiHatasi
   });
 })(globalThis);

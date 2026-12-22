@@ -29,6 +29,7 @@ kayıtlar PostgreSQL veritabanında saklanır. Site Vercel üzerinde çalışaca
 - Rezervasyonlarım sayfası: kod ve e-posta ile her cihazdan görüntüleme, girişten 7 gün öncesine kadar iptal
 - Seçilen tarihlerde dolu olan süitlerin listede işaretlenmesi
 - Bülten kaydı
+- Şifreli yönetim paneli: rezervasyonları listeleme, arama, özet bilgiler ve iptal
 - Süit detay sayfası: fotoğraf galerisi, tam ekran görüntüleme, koşullar ve benzer süitler
 - Filtre ve arama bilgilerinin adres satırında tutulması: sonuç bağlantısı paylaşılabilir, geri/ileri tuşları çalışır
 - Eksik tarih, eksik çocuk yaşı ve bulunamayan süit için anlamlı uyarı mesajları
@@ -42,9 +43,9 @@ kayıtlar PostgreSQL veritabanında saklanır. Site Vercel üzerinde çalışaca
 |------|--------|
 | **Soyut sınıf ve kalıtım** | `Konaklama` → `Suit`, `Villa`; `RezervasyonDeposu` → `BellekDeposu`, `PostgresDepo` |
 | **Çok biçimlilik** | `tanitim()` süit ve villada farklı çalışır; servis, depo türünü bilmeden `ekle()` ve `bul()` çağırır |
-| **Kapsülleme** | Özel (`#`) alanlar; rezervasyonun durumu yalnızca `iptalEt()` ile değişir |
+| **Kapsülleme** | Özel (`#`) alanlar; rezervasyonun durumu yalnızca iptal metotlarıyla değişir |
 | **Koleksiyonlar** | `RezervasyonServisi` kataloğu, `BellekDeposu` kayıtları `Map` ile tutar |
-| **Özel istisnalar** | `RezervasyonHatasi` → `GecersizBilgiHatasi`, `MusaitDegilHatasi`, `BulunamadiHatasi` |
+| **Özel istisnalar** | `RezervasyonHatasi` → `GecersizBilgiHatasi`, `MusaitDegilHatasi`, `BulunamadiHatasi`, `YetkiHatasi` |
 | **Kalıcı veri** | `PostgresDepo` kayıtları PostgreSQL veritabanına yazar |
 
 JavaScript'te `abstract` anahtar sözcüğü yoktur; soyut sınıflar doğrudan
@@ -100,11 +101,13 @@ classDiagram
         +kazanc() number
         +iptalEdilebilirMi(bugun) boolean
         +iptalEt(bugun) void
+        +yoneticiIptalEt(bugun) void
     }
     class RezervasyonDeposu {
         <<abstract>>
         +ekle(rezervasyon)* void
         +bul(kod)* Rezervasyon
+        +tumu()* Rezervasyon[]
         +iptalKaydet(kod)* void
         +doluIdler(aralik)* string[]
     }
@@ -121,6 +124,8 @@ classDiagram
         +olustur(istek) Rezervasyon
         +sorgula(kod, eposta) Rezervasyon
         +iptalEt(kod, eposta) Rezervasyon
+        +tumu() Rezervasyon[]
+        +yoneticiIptalEt(kod) Rezervasyon
     }
     class ApiIstemcisi {
         +doluIdler(giris, cikis) string[]
@@ -134,6 +139,7 @@ classDiagram
     }
     class MusaitDegilHatasi
     class BulunamadiHatasi
+    class YetkiHatasi
 
     Konaklama <|-- Suit
     Konaklama <|-- Villa
@@ -143,6 +149,7 @@ classDiagram
     RezervasyonHatasi <|-- GecersizBilgiHatasi
     RezervasyonHatasi <|-- MusaitDegilHatasi
     RezervasyonHatasi <|-- BulunamadiHatasi
+    RezervasyonHatasi <|-- YetkiHatasi
     Rezervasyon *-- Misafir
     Rezervasyon *-- TarihAraligi
     RezervasyonServisi o-- "*" Konaklama
@@ -156,7 +163,7 @@ classDiagram
 
 | Teknoloji | Nerede |
 |-----------|--------|
-| **HTML5** | `index.html`, `suitler.html`, `suit-detay.html`, `rezervasyon.html`, `rezervasyonlarim.html` |
+| **HTML5** | `index.html`, `suitler.html`, `suit-detay.html`, `rezervasyon.html`, `rezervasyonlarim.html`, `yonetim.html` |
 | **CSS3** | `css/` altında ortak stiller ve bölüm modülleri; renk ve ölçüler `style.css` içindeki CSS değişkenlerinde |
 | **JavaScript** | `js/` altında, framework kullanılmadan |
 | **Vercel Functions (Node.js)** | `api/` altındaki sunucu uç noktaları |
@@ -179,6 +186,7 @@ flowchart TD
     C -.->|"müsaitlik"| P
     D -.->|"kayıt"| P
     E -.->|"sorgulama, iptal"| P
+    Y["yonetim.html<br/>Yönetim paneli"] -.->|"şifreli oturum"| P
     P --> S["RezervasyonServisi"]
     S --> L[("PostgreSQL")]
 ```
@@ -194,6 +202,7 @@ kyz205-proje-grup-1/
 ├── suit-detay.html               Süit detayı ve fiyat özeti
 ├── rezervasyon.html              Misafir bilgi formu
 ├── rezervasyonlarim.html         Rezervasyon listesi ve iptal
+├── yonetim.html                  Yönetim paneli
 ├── package.json                  Bağımlılıklar ve komutlar
 ├── vercel.json                   Vercel ayarları
 ├── README.md
@@ -210,6 +219,7 @@ kyz205-proje-grup-1/
 │   ├── listing.css               Süit listesi sayfası
 │   ├── detail.css                Süit detay sayfası
 │   ├── rezervasyon.css           Rezervasyon sayfaları
+│   ├── yonetim.css               Yönetim paneli
 │   ├── yilbasi.css               Yılbaşı teması (kaldırılabilir)
 │   └── footer.css                Alt bilgi ve bülten formu
 ├── js/
@@ -218,6 +228,7 @@ kyz205-proje-grup-1/
 │   ├── listing.js                Filtreleme, sıralama ve URL eşitleme
 │   ├── detail.js                 Detay sayfası, fiyat özeti ve galeri
 │   ├── rezervasyon.js            Rezervasyon sayfalarının arayüzü
+│   ├── yonetim.js                Yönetim panelinin arayüzü
 │   ├── yilbasi.js                Kar efekti, süsler ve geri sayım
 │   ├── kutuphane/                GSAP kütüphanesi
 │   └── siniflar/
@@ -234,10 +245,14 @@ kyz205-proje-grup-1/
 │   ├── rezervasyon-olustur.js    POST: yeni rezervasyon
 │   ├── rezervasyon-sorgula.js    POST: kod ve e-posta ile sorgulama
 │   ├── rezervasyon-iptal.js      POST: iptal
+│   ├── yonetim-giris.js, yonetim-cikis.js  POST: panel oturumu
+│   ├── yonetim-liste.js          GET: tüm rezervasyonlar (oturum gerekir)
+│   ├── yonetim-iptal.js          POST: otel tarafından iptal (oturum gerekir)
 │   └── bulten.js                 POST: bülten kaydı
 ├── sunucu/
 │   ├── veritabani.js             Bağlantı ve tablo kurulumu
 │   ├── postgres-depo.js          PostgresDepo
+│   ├── yonetici.js               Yönetim paneli oturumu
 │   ├── istek-siniri.js          Saatlik istek sınırı
 │   ├── uc-nokta.js               İstek denetimi ve hata kodları
 │   ├── siniflar.js               Ortak sınıfları sunucuya yükler
@@ -276,7 +291,8 @@ rezervasyon için sunucu gerekir.
 
 1. Vercel'de **Add New → Project** ile bu GitHub reposunu içe aktarın ve **Deploy** deyin. Ayarları değiştirmek gerekmez.
 2. Projenin **Storage** sekmesinden **Neon (Postgres)** veritabanı oluşturup projeye bağlayın; bölge olarak **Frankfurt** seçin. `DATABASE_URL` değişkeni kendiliğinden eklenir.
-3. **Deployments** sekmesinden son sürümü **Redeploy** edin.
+3. **Settings → Environment Variables** bölümünde `YONETICI_SIFRESI` adıyla en az 8 karakterlik bir şifre tanımlayın. Tanımlanmazsa yönetim paneli kapalı kalır.
+4. **Deployments** sekmesinden son sürümü **Redeploy** edin.
 
 Tablolar ilk istekte kendiliğinden oluşturulur.
 
@@ -311,6 +327,15 @@ Toplam                        33.750 ₺
 5. **Rezervasyonu Tamamla** düğmesine basın; ad, soyad, e-posta ve telefon girip onaylayın.
 6. **Rezervasyonlarım** sayfasında rezervasyon kodunuz görünür; kodu not edin. Başka bir cihazda kod ve e-posta ile kaydı bulabilirsiniz.
 7. Girişe en az 7 gün varsa **İptal Et** ile iptal edebilirsiniz.
+
+### Yönetim paneli
+
+`/yonetim.html` adresinden şifreyle açılır; sitede bağlantısı yoktur. Yerelde şifre `yerel-yonetici`dir
+ve sunucu açılırken terminale yazılır; yayında `YONETICI_SIFRESI` değişkeni kullanılır.
+
+- Aktif rezervasyon, şu an konaklayan, 7 gün içinde giriş ve aktif rezervasyon tutarı özeti
+- Kod, misafir, e-posta veya süite göre arama; duruma göre filtreleme
+- İptal: 7 gün kuralı uygulanmaz, ancak tamamlanmış konaklama iptal edilemez
 
 ### Rezervasyon kuralları
 
@@ -359,12 +384,13 @@ Misafir sayısı ve çocuk yaşları şu an fiyatı etkilemez.
 
 - Adres satırından gelen tarihler doğrulanmadan sayfaya yazılmaz (XSS koruması).
 - Güvenlik başlıkları `vercel.json` içindedir (CSP, `X-Frame-Options` vb.); yerel sunucu da aynılarını gönderir. Sayfalara satır içi betik veya dış kaynak eklenirse CSP güncellenmelidir.
-- Aynı adresten saatte en fazla 30 rezervasyon, 30 iptal, 200 sorgulama ve 10 bülten isteği kabul edilir. IP adresi açık olarak saklanmaz.
+- Aynı adresten saatte en fazla 30 rezervasyon, 30 iptal, 200 sorgulama, 10 bülten ve 10 yönetim girişi isteği kabul edilir. IP adresi açık olarak saklanmaz.
+- Yönetim paneli oturumu imzalı, `HttpOnly` ve `SameSite=Strict` çerezdedir; 8 saat sonra veya şifre değişince sona erer. Şifre depoda tutulmaz.
 - Veritabanı sorguları parametrelidir; rezervasyona yalnızca kod ve e-posta birlikte doğruysa ulaşılır.
 
 ## Testler
 
-30 test, gerçek PostgreSQL davranışıyla (PGlite) çalışır; dış veritabanı gerekmez:
+33 test, gerçek PostgreSQL davranışıyla (PGlite) çalışır; dış veritabanı gerekmez:
 
 ```bash
 npm test
@@ -373,13 +399,14 @@ npm test
 | Test dosyası | Test | Kapsam |
 |--------------|-----:|--------|
 | `model.test.js` | 9 | Gece sayısı, rezervasyon sınırları, tarih çakışması, soyut sınıf, fiyat yuvarlama, misafir doğrulaması |
-| `servis.test.js` | 14 | Bellek ve PostgreSQL depolarında tutar, çift ve eşzamanlı rezervasyon, sorgulama, iptal, geçersiz istekler |
-| `api.test.js` | 7 | Uç noktaların tam akışı, hata kodları, bozuk girdiler, istek sınırı, güvenlik başlıkları, bülten, yerel sunucu |
+| `servis.test.js` | 16 | Bellek ve PostgreSQL depolarında tutar, çift ve eşzamanlı rezervasyon, sorgulama, iptal, yönetici işlemleri, geçersiz istekler |
+| `api.test.js` | 8 | Uç noktaların tam akışı, hata kodları, bozuk girdiler, istek sınırı, güvenlik başlıkları, yönetim oturumu, bülten, yerel sunucu |
 
 ## Mevcut Sınırlamalar
 
 - Çevrimiçi ödeme ve onay e-postası yoktur.
-- Kullanıcı girişi ve otel yönetim paneli yoktur; rezervasyona kod ve e-posta ile ulaşılır.
+- Kullanıcı girişi yoktur; rezervasyona kod ve e-posta ile ulaşılır.
+- Yönetim paneli tek şifreyle çalışır; süit ve fiyat düzenleme yoktur.
 - Süitler, fiyatlar ve değerlendirme puanları `js/data.js` içindeki örnek verilerdir.
 - Bülten adresleri kaydedilir, ancak bülten gönderimi yoktur.
 - Testler rezervasyon sınıflarını ve API'yi kapsar; arayüz için otomatik test yoktur.

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070708">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Yönetim Paneli — AURUM</title>
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/yonetim.css">
+
+  <script defer src="js/siniflar/hatalar.js"></script>
+  <script defer src="js/siniflar/tarih-araligi.js"></script>
+  <script defer src="js/siniflar/misafir.js"></script>
+  <script defer src="js/siniflar/rezervasyon.js"></script>
+  <script defer src="js/yonetim.js"></script>
+</head>
+
+<body>
+  <header class="yon-ust">
+    <div class="container yon-ust__ic">
+      <a href="index.html" aria-label="AURUM — ana sayfa">
+        <img src="assets/img/logo.png" width="360" height="202" alt="AURUM">
+      </a>
+      <button class="btn btn--outline btn--sm" type="button" id="cikis" hidden>Çıkış Yap</button>
+    </div>
+  </header>
+
+  <main class="container yon">
+    <h1 class="yon__baslik">Yönetim Paneli</h1>
+    <p class="yon-mesaj" id="mesaj" role="status" hidden></p>
+
+    <form class="yon-giris" id="giris" hidden>
+      <label class="field-label" for="sifre">Yönetici şifresi</label>
+      <input class="field" type="password" id="sifre" autocomplete="current-password" required>
+      <button class="btn btn--gold" type="submit">Giriş Yap</button>
+    </form>
+
+    <div id="panel" hidden>
+      <dl class="yon-ozet" id="ozet"></dl>
+
+      <div class="yon-arac">
+        <div>
+          <label class="field-label" for="ara">Ara</label>
+          <input class="field" type="search" id="ara" placeholder="Kod, misafir, e-posta veya süit">
+        </div>
+        <div>
+          <label class="field-label" for="durum">Durum</label>
+          <select class="field" id="durum">
+            <option value="aktif">Yaklaşan ve devam eden</option>
+            <option value="bitti">Tamamlanan</option>
+            <option value="iptal">İptal edilen</option>
+            <option value="">Tümü</option>
+          </select>
+        </div>
+      </div>
+
+      <table class="yon-tablo">
+        <thead>
+          <tr><th>Kod</th><th>Misafir</th><th>Süit</th><th>Tarih</th><th>Tutar</th><th>Durum</th><th><span class="sr-only">İşlem</span></th></tr>
+        </thead>
+        <tbody id="satirlar"></tbody>
+      </table>
+      <p id="bos" hidden>Bu koşullara uyan rezervasyon yok.</p>
+    </div>
+  </main>
+</body>
+</html>

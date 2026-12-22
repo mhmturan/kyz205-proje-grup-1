@@ -72,6 +72,18 @@ for (const [ad, depoKur] of Object.entries(DEPOLAR)) {
       await assert.rejects(kur(depo, '2027-01-04').iptalEt(kod, EPOSTA), /7 günden az/);
       await kur(depo, '2027-01-03').iptalEt(kod, EPOSTA);
     });
+
+    test('yönetim: kayıtlar girişe göre sıralanır, biten konaklama iptal edilemez', async () => {
+      const depo = await depoKur();
+      const s = kur(depo);
+      const gec = await s.olustur({ ...ISTEK, giris: '2027-02-10', cikis: '2027-02-12' });
+      const erken = await s.olustur(ISTEK);
+      assert.deepEqual((await s.tumu()).map((r) => r.kod), [erken.kod, gec.kod]);
+      await assert.rejects(kur(depo, '2027-01-13').yoneticiIptalEt(erken.kod), /Tamamlanmış/);
+      assert.equal((await kur(depo, '2027-01-12').yoneticiIptalEt(erken.kod)).aktifMi, false);
+      await assert.rejects(s.yoneticiIptalEt(erken.kod), /zaten iptal/);
+      await assert.rejects(s.yoneticiIptalEt({ x: 1 }), BulunamadiHatasi);
+    });
   });
 }
 

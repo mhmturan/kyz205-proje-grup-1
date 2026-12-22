@@ -1,0 +1,67 @@
+/* AURUM — yonetim.css : yönetim paneli */
+
+[hidden] { display: none !important; }
+.yon-ust { border-bottom: 1px solid var(--line-soft); }
+.yon-ust__ic { display: flex; justify-content: space-between; align-items: center; min-height: 88px; }
+.yon-ust img { width: 96px; height: auto; }
+
+.yon { padding-block: var(--space-lg) var(--space-xl); }
+.yon__baslik { margin-bottom: var(--space-md); font-family: var(--font-display); font-size: 2.2rem; font-weight: 400; }
+.yon .field { width: 100%; color-scheme: dark; }
+.yon .field option { background-color: var(--bg-800); color: var(--text-primary); }
+.yon .btn:disabled { opacity: 0.55; cursor: progress; }
+
+.yon-mesaj {
+  margin-bottom: var(--space-md);
+  padding: 0.9rem 1.1rem;
+  max-width: none;
+  border: 1px solid #E08A7B;
+  border-radius: var(--radius-md);
+  color: #F2B8AD;
+}
+.yon-mesaj--ok { border-color: var(--line-gold); color: var(--gold-300); }
+
+.yon-giris { display: grid; gap: var(--space-sm); max-width: 360px; }
+.yon-giris .btn { margin-top: var(--space-xs); }
+
+.yon-ozet { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-sm); }
+.yon-ozet div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 1.1rem 1.25rem;
+  background-color: var(--bg-800);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+}
+.yon-ozet dt { font-size: var(--fs-small); color: var(--text-secondary); }
+.yon-ozet dd { margin: 0; font-family: var(--font-display); font-size: 1.8rem; color: var(--gold-300); }
+
+.yon-arac { display: grid; grid-template-columns: 1fr 260px; gap: var(--space-md); margin-block: var(--space-lg) var(--space-md); }
+
+.yon-tablo { width: 100%; border-collapse: collapse; font-size: var(--fs-small); }
+.yon-tablo th { padding: 0.75rem; text-align: left; font-weight: 500; color: var(--text-secondary); }
+.yon-tablo td { padding: 0.9rem 0.75rem; border-top: 1px solid var(--line-soft); vertical-align: top; }
+.yon-tablo small { display: block; margin-top: 0.2rem; font-size: var(--fs-caption); color: var(--text-secondary); overflow-wrap: anywhere; }
+.yon-tablo td:first-child { color: var(--gold-300); white-space: nowrap; }
+.yon-tablo td:nth-child(5) { white-space: nowrap; }
+.yon-tablo .iptal { opacity: 0.6; }
+.yon-tablo .btn { padding: 0.55rem 1rem; }
+
+/* Dar ekranda her satır bir karta dönüşür */
+@media (max-width: 900px) {
+  .yon-ozet { grid-template-columns: 1fr 1fr; }
+  .yon-arac { grid-template-columns: 1fr; }
+  .yon-tablo thead { display: none; }
+  .yon-tablo, .yon-tablo tbody { display: block; }
+  .yon-tablo tr {
+    display: block;
+    margin-bottom: var(--space-sm);
+    padding: 0.6rem 1.1rem;
+    background-color: var(--bg-800);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+  }
+  .yon-tablo td { display: block; padding: 0.35rem 0; border: 0; }
+  .yon-tablo td:empty { display: none; }
+}

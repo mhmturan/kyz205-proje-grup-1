@@ -28,7 +28,7 @@
       this.yetiskin = yetiskin;
       this.cocukYaslari = cocukYaslari.slice();
       this.#durum = durum;
-      Object.freeze(this);            /* Durum yalnızca iptalEt() ile değişir */
+      Object.freeze(this);            /* Durum yalnızca iptal metotlarıyla değişir */
     }
 
     get aktifMi() { return this.#durum === DURUM.ONAYLI; }
@@ -47,6 +47,13 @@
         throw new RezervasyonHatasi('Girişe ' + UCRETSIZ_IPTAL_GUNU +
           ' günden az kaldığı için çevrimiçi iptal yapılamaz.');
       }
+      this.#durum = DURUM.IPTAL;
+    }
+
+    /* Otel 7 gün kuralına bağlı değildir ama biten konaklamayı iptal edemez */
+    yoneticiIptalEt(bugun) {
+      if (!this.aktifMi) throw new RezervasyonHatasi('Bu rezervasyon zaten iptal edilmiş.');
+      if (this.aralik.cikis <= bugun) throw new RezervasyonHatasi('Tamamlanmış konaklama iptal edilemez.');
       this.#durum = DURUM.IPTAL;
     }
 

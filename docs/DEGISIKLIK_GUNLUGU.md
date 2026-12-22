@@ -6,6 +6,12 @@ için oluşturulmuştur.
 
 ## Değişiklik Günlüğü (Changelog)
 
+### 2026-12-22 — Yönetim Paneli
+
+- `yonetim.html`: şifreyle giriş, rezervasyon özeti, arama, durum filtresi ve iptal.
+- Yönetim uç noktaları (`api/yonetim-*.js`) ve oturum denetimi (`sunucu/yonetici.js`) eklendi.
+- 3 yeni test eklendi (toplam 33).
+
 ### 2026-12-22 — Güvenlik ve Hata Düzeltmeleri
 
 - Liste ve detay sayfalarında adres satırındaki tarih üzerinden kod çalıştırılabilmesi (XSS) engellendi.
@@ -38,7 +44,8 @@ Teslim ve sunum öncesinde aşağıdaki adımların tarayıcıda doğrulanması 
 - [ ] `suit-detay.html`: Fotoğraf galerisi, tam ekran görünüm ve indirimli fiyat özeti
 - [ ] `rezervasyon.html`: Eksik/hatalı bilgi doğrulaması ve yeni rezervasyon kodu üretimi
 - [ ] `rezervasyonlarim.html`: Kod + e-posta ile sorgulama ve 7 gün kuralına göre iptal
-- [ ] `npm test`: 30 otomatik testin gömülü PGlite üzerinde hatasız geçtiğinin doğrulanması
+- [ ] `yonetim.html`: Hatalı ve doğru şifreyle giriş, arama, iptal ve çıkış
+- [ ] `npm test`: 33 otomatik testin gömülü PGlite üzerinde hatasız geçtiğinin doğrulanması
 
 ## Rapor (Word) İçin Toplanacak Ekran Görüntüleri
 
@@ -47,5 +54,5 @@ Teslim ve sunum öncesinde aşağıdaki adımların tarayıcıda doğrulanması 
 - [ ] Süit detay ve fiyat özeti (`suit-detay.html`)
 - [ ] Rezervasyon formu ve onay ekranı (`rezervasyon.html`)
 - [ ] Rezervasyonlarım sorgulama ekranı (`rezervasyonlarim.html`)
-- [ ] Terminal `npm test` çıktısı (30/30 test)
+- [ ] Terminal `npm test` çıktısı (33/33 test)
 - [ ] GitHub commit geçmişi ve UML sınıf diyagramı
